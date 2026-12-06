@@ -1,93 +1,32 @@
-# ==============================================================================
-# sqlite-viewer - Makefile
-# ==============================================================================
-
-# --- Variables ----------------------------------------------------------------
-
-APP_NAME        := sqlite-viewer
-
-# Colors
-CYAN  := \033[36m
-RESET := \033[0m
-BOLD  := \033[1m
-
 .DEFAULT_GOAL := help
 
-# ==============================================================================
-# HELP
-# ==============================================================================
+.PHONY: help install dev preview typecheck test build check deploy
 
-.PHONY: help
-help: ## Show this help
-	@echo ""
-	@echo "$(BOLD)sqlite-viewer$(RESET)"
-	@echo ""
-	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_-]+:.*?##/ { printf "  $(CYAN)%-20s$(RESET) %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
-	@echo ""
+help: ## 列出可用命令
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-# ==============================================================================
-# BUILD
-# ==============================================================================
+install: ## 按锁文件安装依赖
+	pnpm install --frozen-lockfile
 
-.PHONY: build
-build: ## Build for production
-	@echo "TODO: define build command"
+dev: ## 启动 Vite 开发服务器
+	pnpm dev
 
-# ==============================================================================
-# DEV
-# ==============================================================================
+preview: ## 预览生产构建
+	pnpm preview
 
-.PHONY: dev
-dev: ## Start dev server
-	@echo "TODO: define dev command"
+typecheck: ## 检查 TypeScript 类型
+	pnpm typecheck
 
-# ==============================================================================
-# DEPENDENCY MANAGEMENT
-# ==============================================================================
+test: ## 运行 SQLite Viewer 单元测试
+	pnpm test
 
-.PHONY: install
-install: ## Install dependencies
-	@echo "TODO: define install command"
+build: ## 生成 dist 静态文件
+	pnpm build
 
-# ==============================================================================
-# TESTING
-# ==============================================================================
+check: typecheck test build ## 验证类型、测试和生产产物
+	node --test tests/build-artifacts.mjs
 
-.PHONY: test
-test: ## Run tests
-	$(error $@ is not configured; replace this recipe with the project test command)
-
-# ==============================================================================
-# CODE QUALITY
-# ==============================================================================
-
-.PHONY: lint
-lint: ## Run linter
-	$(error $@ is not configured; replace this recipe with the project lint command)
-
-.PHONY: fmt
-fmt: ## Format code
-	$(error $@ is not configured; replace this recipe with the project formatting command)
-
-.PHONY: check
-check: fmt lint test ## Run all quality checks (fmt + lint + test)
-
-.PHONY: release-check
-release-check: lint test ## Pre-release checks (lint + test)
-
-# ==============================================================================
-# TOOLCHAIN
-# ==============================================================================
-
-.PHONY: tools-check
-tools-check: ## Report Node availability (informational)
-	@echo "Checking tools..."
-	@which node            > /dev/null 2>&1 && echo "  ✓ node"     || echo "  ✗ node     (https://nodejs.org/)"
-
-# ==============================================================================
-# HOUSEKEEPING
-# ==============================================================================
-
-.PHONY: clean
-clean: ## Remove build artifacts and generated files
-	@echo "TODO: define clean command"
+deploy: ## 发布已验证的 dist 到 Cloudflare Pages 生产环境
+	@: "$${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID}" "$${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN}" "$${CLOUDFLARE_PAGES_PROJECT:?Missing CLOUDFLARE_PAGES_PROJECT}"
+	node --test tests/build-artifacts.mjs
+	pnpm dlx wrangler@4.136.3 pages deploy dist --project-name="$$CLOUDFLARE_PAGES_PROJECT" --branch=main

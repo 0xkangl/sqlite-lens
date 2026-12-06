@@ -26,7 +26,9 @@ Thumbs.db
 /bin/
 
 # Dependencies (add framework-specific entries as needed)
-# /node_modules/
+/node_modules/
+/.pnpm-store/
+/.wrangler/
 # /vendor/
 
 # Coverage

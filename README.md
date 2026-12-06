@@ -1,8 +1,18 @@
-# sqlite-viewer
+# SQLite Viewer
 
-Run `make help` to list the targets in the [Makefile](./Makefile). The scaffold provides project documentation and command templates; it does not install an application or configure its tests.
+在浏览器中打开 SQLite 数据库，查看表结构、运行只读 SQL，并导出 CSV 或 JSON。可以拖放本地文件，也可以从内置示例开始。数据库字节和查询在浏览器内处理，查询历史保存在当前站点的浏览器存储。
 
-<!-- Add setup and usage instructions once they work in this project. -->
+应用使用 React、TypeScript、Vite 和 sql.js，支持英语、简体中文、繁体中文和明暗主题。
 
-- [Project conventions and stack notes](./AGENTS.md)
-- [Current progress and verified work](./ROADMAP.md)
+## 本地运行
+
+使用 Node.js 26 和 pnpm 12.21.0。
+
+```sh
+make install
+make dev
+```
+
+打开 Vite 输出的本地地址。运行 `make check` 执行类型检查、单元测试、生产构建和产物检查。运行 `make preview` 预览生成的 `dist/`。
+
+[Cloudflare Pages 部署与回滚](./docs/deployment.md) · [项目约定](./AGENTS.md)

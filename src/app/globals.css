@@ -1,0 +1,122 @@
+@import "tailwindcss" source("../");
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/space-grotesk";
+
+/* ===== Theme Variables ===== */
+@layer base {
+  :root {
+    /* 亮色 — 冷调制图纸 */
+    --bg-base: #eef2f6;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f8fafc;
+    --bg-input: #f1f5f9;
+    --fg-primary: #0c1f33;
+    --fg-secondary: #44607a;
+    --fg-muted: #5a7187; /* ≥4.5:1 对比度（含最暗的 bg-base #eef2f6） */
+    --border-default: #d8e1ea;
+    --border-subtle: #e7edf3;
+    --accent-cyan: #0e7490;
+  }
+
+  .dark {
+    color-scheme: dark;
+    /* 暗色 — 蓝图海军蓝 */
+    --bg-base: #0a1622;
+    --bg-surface: #0f2436;
+    --bg-elevated: #16314a;
+    --bg-input: #0b1a2a;
+    --fg-primary: #eaf2f8;
+    --fg-secondary: #93a8bd;
+    --fg-muted: #7a94ac; /* ≥4.5:1 对比度（bg-base/surface/input） */
+    --border-default: #1b3450;
+    --border-subtle: #16273b;
+    --accent-cyan: #22d3ee;
+  }
+}
+
+/* ===== Tailwind Theme ===== */
+@theme {
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-input: var(--bg-input);
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-border-default: var(--border-default);
+  --color-border-subtle: var(--border-subtle);
+  /* 青墨强调色随主题切换（亮:#0e7490 暗:#22d3ee） */
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-cyan-dim: color-mix(in oklab, var(--accent-cyan) 15%, transparent);
+  --color-accent-purple: #8b5cf6;
+  --color-accent-purple-dim: rgba(139, 92, 246, 0.15);
+  --color-danger: #ef4444;
+
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", var(--font-sans);
+  --font-family-mono: var(--font-mono);
+  --font-family-sans: var(--font-sans);
+  --font-family-display: var(--font-display);
+
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--accent-cyan) 40%, transparent);
+}
+
+/* ===== Base Styles ===== */
+@layer base {
+  html {
+    font-family: var(--font-family-sans);
+    background-color: var(--bg-base);
+    color: var(--fg-primary);
+  }
+
+  body {
+    min-height: 100vh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* 统一键盘焦点环：青墨色 */
+  :focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .dark ::-webkit-scrollbar {
+    width: 8px;
+  }
+  .dark ::-webkit-scrollbar-track {
+    background: var(--bg-base);
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: 4px;
+  }
+}
+
+/* 结果标签可以横向滚动。 */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

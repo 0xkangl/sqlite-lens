@@ -4,7 +4,7 @@ Keep code, contracts and conventions in this single-repository project.
 
 ## Web application
 
-Once the deployment target is chosen, configure it for the web build output and add the release command. Record the target environment, verification and rollback steps in the existing deployment guide (default `docs/deployment.md`). Link the guide here and in the README.
+React、TypeScript、Vite 和 pnpm。GitHub Actions 将 `dist/` 发布到 Cloudflare Pages，参见[部署指南](./docs/deployment.md)。
 
 ## Development Workflow
 
@@ -31,11 +31,9 @@ Define settled terms in [CONTEXT.md](./CONTEXT.md). For domain-driven designs, d
 
 ## Build & Verification
 
-- `make help` lists targets.
-- `make test` runs project tests once you replace its failing placeholder with the test command.
-- `make check` runs all configured quality checks, including formatting, lint and tests. Wire each applicable prerequisite to its command and remove inapplicable ones. Unconfigured prerequisites fail.
-
-Record the stack, verified commands and coverage here. Use focused checks for local edits and full checks for cross-module changes or releases. On GitHub, mirror working checks in `.github/workflows/`. Add deployment or release workflows once the process is chosen.
+- `make help` 查看命令，`make install` 按锁文件安装依赖。
+- `make test` 覆盖 SQL 校验、格式化、补全、历史和导出。
+- `make check` 执行类型检查、单元测试、生产构建和静态产物检查。GitHub Actions 使用此入口验证生产产物。
 
 ## Progress Tracking
 
