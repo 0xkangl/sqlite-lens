@@ -1,4 +1,6 @@
-# SQLite Viewer
+# SQLite Lens
+
+在线地址：`https://sqlite.omnikit.run`
 
 在浏览器中打开 SQLite 数据库，查看表结构、运行只读 SQL，并导出 CSV 或 JSON。可以拖放本地文件，也可以从内置示例开始。数据库字节和查询在浏览器内处理，查询历史保存在当前站点的浏览器存储（`sqlv:history`），主题偏好使用 `sqlv:th` Cookie。
 

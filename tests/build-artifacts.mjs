@@ -19,13 +19,65 @@ function extractInlineBootstrapScript(html) {
   return inlineScripts[0] ?? null;
 }
 
+function hasTagWithAttributes(html, tagName, expectedAttrs) {
+  const tagRegex = new RegExp(`<${tagName}\\b([^>]*)>`, "gi");
+  for (const [, attrText] of html.matchAll(tagRegex)) {
+    const attrs = new Map();
+    for (const [, name, doubleQuoted, singleQuoted] of attrText.matchAll(
+      /\b([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+    )) {
+      attrs.set(name.toLowerCase(), doubleQuoted ?? singleQuoted);
+    }
+    const matched = Object.entries(expectedAttrs).every(
+      ([key, value]) => attrs.get(key.toLowerCase()) === value,
+    );
+    if (matched) return true;
+  }
+  return false;
+}
+
 test("the production homepage and SQLite worker link to deployable assets", async () => {
   const homepage = new URL("index.html", dist);
   assert.ok(existsSync(homepage), "the build must publish dist/index.html");
 
   const html = await readFile(homepage, "utf8");
   const entryPath = html.match(/<script\b[^>]*\bsrc="(\/assets\/[^"]+\.js)"/)?.[1];
-  assert.match(html, /<title>SQLite Viewer<\/title>/i);
+  assert.match(html, /<title>SQLite Lens<\/title>/i);
+  assert.ok(
+    hasTagWithAttributes(html, "link", {
+      rel: "canonical",
+      href: "https://sqlite.omnikit.run/",
+    }),
+    "the homepage must declare canonical URL https://sqlite.omnikit.run/",
+  );
+  assert.ok(
+    hasTagWithAttributes(html, "meta", {
+      property: "og:site_name",
+      content: "SQLite Lens",
+    }),
+    "the homepage must declare og:site_name SQLite Lens",
+  );
+  assert.ok(
+    hasTagWithAttributes(html, "meta", {
+      property: "og:title",
+      content: "SQLite Lens",
+    }),
+    "the homepage must declare og:title SQLite Lens",
+  );
+  assert.ok(
+    hasTagWithAttributes(html, "meta", {
+      property: "og:url",
+      content: "https://sqlite.omnikit.run/",
+    }),
+    "the homepage must declare og:url https://sqlite.omnikit.run/",
+  );
+  assert.ok(
+    hasTagWithAttributes(html, "meta", {
+      property: "og:image",
+      content: "https://sqlite.omnikit.run/og-image.svg",
+    }),
+    "the homepage must declare og:image https://sqlite.omnikit.run/og-image.svg",
+  );
   assert.match(
     html,
     /<meta\b[^>]*\bname="color-scheme"[^>]*\bcontent="light dark"[^>]*>/i,
@@ -82,6 +134,21 @@ test("the production build publishes static SVG brand assets", async () => {
       content.trimStart().startsWith("<svg"),
       `dist/${asset} must start with <svg`,
     );
+
+    if (asset === "og-image.svg") {
+      assert.ok(
+        content.includes("SQLite Lens"),
+        "dist/og-image.svg must contain SQLite Lens",
+      );
+      assert.ok(
+        content.includes("sqlite.omnikit.run"),
+        "dist/og-image.svg must contain sqlite.omnikit.run",
+      );
+      assert.ok(
+        !content.includes("SQLite Viewer"),
+        "dist/og-image.svg must not contain SQLite Viewer",
+      );
+    }
   }
 });
 
@@ -122,7 +189,21 @@ test("the production build prerenders legal and 404 static pages with matching t
   const privacyPath = new URL("privacy.html", dist);
   assert.ok(existsSync(privacyPath), "dist/privacy.html must exist");
   const privacyHtml = await readFile(privacyPath, "utf8");
-  assert.match(privacyHtml, /<title>Privacy Policy \| SQLite Viewer<\/title>/i);
+  assert.match(privacyHtml, /<title>Privacy Policy \| SQLite Lens<\/title>/i);
+  assert.ok(
+    hasTagWithAttributes(privacyHtml, "link", {
+      rel: "canonical",
+      href: "https://sqlite.omnikit.run/privacy",
+    }),
+    "privacy page must declare canonical URL https://sqlite.omnikit.run/privacy",
+  );
+  assert.ok(
+    hasTagWithAttributes(privacyHtml, "meta", {
+      property: "og:url",
+      content: "https://sqlite.omnikit.run/privacy",
+    }),
+    "privacy page must declare og:url https://sqlite.omnikit.run/privacy",
+  );
   assert.ok(privacyHtml.includes("sqlv:th"), "privacy page must mention sqlv:th");
   assert.ok(privacyHtml.includes("sqlv:history"), "privacy page must mention sqlv:history");
   assert.ok(
@@ -139,7 +220,21 @@ test("the production build prerenders legal and 404 static pages with matching t
   const termsPath = new URL("terms.html", dist);
   assert.ok(existsSync(termsPath), "dist/terms.html must exist");
   const termsHtml = await readFile(termsPath, "utf8");
-  assert.match(termsHtml, /<title>Terms of Service \| SQLite Viewer<\/title>/i);
+  assert.match(termsHtml, /<title>Terms of Service \| SQLite Lens<\/title>/i);
+  assert.ok(
+    hasTagWithAttributes(termsHtml, "link", {
+      rel: "canonical",
+      href: "https://sqlite.omnikit.run/terms",
+    }),
+    "terms page must declare canonical URL https://sqlite.omnikit.run/terms",
+  );
+  assert.ok(
+    hasTagWithAttributes(termsHtml, "meta", {
+      property: "og:url",
+      content: "https://sqlite.omnikit.run/terms",
+    }),
+    "terms page must declare og:url https://sqlite.omnikit.run/terms",
+  );
   assert.ok(
     termsHtml.includes("contact@omnikit.run"),
     "terms page must mention contact@omnikit.run",
@@ -154,7 +249,17 @@ test("the production build prerenders legal and 404 static pages with matching t
   const notFoundPath = new URL("404.html", dist);
   assert.ok(existsSync(notFoundPath), "dist/404.html must exist");
   const notFoundHtml = await readFile(notFoundPath, "utf8");
-  assert.match(notFoundHtml, /<title>Page Not Found \| SQLite Viewer<\/title>/i);
+  assert.match(notFoundHtml, /<title>Page Not Found \| SQLite Lens<\/title>/i);
+  assert.doesNotMatch(
+    notFoundHtml,
+    /\brel\s*=\s*["']canonical["']/i,
+    '404 page must not contain rel="canonical"',
+  );
+  assert.doesNotMatch(
+    notFoundHtml,
+    /\bproperty\s*=\s*["']og:url["']/i,
+    '404 page must not contain property="og:url"',
+  );
   assert.match(notFoundHtml, /<a\b[^>]*\bhref="\/"[^>]*>/i, "404 page must link back to /");
   assert.equal(
     extractInlineBootstrapScript(notFoundHtml),

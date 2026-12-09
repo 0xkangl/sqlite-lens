@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { renderToString } from "react-dom/server";
 import { App, pageMetaForRoute } from "../src/app/app";
 import type { RouteKind } from "../src/libs/router";
+import { SITE_URL } from "../src/libs/site";
 
 interface StaticPageEntry {
   path: string;
@@ -34,7 +35,7 @@ export async function generate(outDir: string) {
     const escapedDesc = escapeHtmlAttr(meta.description);
     const escapedTitle = escapeHtmlAttr(meta.title);
 
-    const html = template
+    let html = template
       .replace(/<title>[^<]*<\/title>/, `<title>${escapedTitle}</title>`)
       .replace(
         /<meta name="description" content="[^"]*"\s*\/?>/,
@@ -47,8 +48,26 @@ export async function generate(outDir: string) {
       .replace(
         /<meta property="og:description" content="[^"]*"\s*\/?>/,
         `<meta property="og:description" content="${escapedDesc}" />`,
-      )
-      .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+      );
+
+    if (page.route === "not-found") {
+      html = html
+        .replace(/[ \t]*<link rel="canonical" href="[^"]*"\s*\/?>\r?\n?/, "")
+        .replace(/[ \t]*<meta property="og:url" content="[^"]*"\s*\/?>\r?\n?/, "");
+    } else {
+      const pageUrl = escapeHtmlAttr(`${SITE_URL}${page.path}`);
+      html = html
+        .replace(
+          /<link rel="canonical" href="[^"]*"\s*\/?>/,
+          `<link rel="canonical" href="${pageUrl}" />`,
+        )
+        .replace(
+          /<meta property="og:url" content="[^"]*"\s*\/?>/,
+          `<meta property="og:url" content="${pageUrl}" />`,
+        );
+    }
+
+    html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
 
     await writeFile(join(outDir, page.outputFile), html, "utf8");
   }

@@ -1,6 +1,6 @@
 # Cloudflare Pages 部署
 
-生产站点使用独立的 Cloudflare Pages Direct Upload 项目，生产分支设为 `main`。GitHub Actions 用 Node.js 26 和 pnpm 构建，Wrangler 上传当次验证通过的 `dist/`。站点以域名根路径为入口。
+生产站点（`https://sqlite.omnikit.run`）使用独立的 Cloudflare Pages Direct Upload 项目，生产分支设为 `main`。GitHub Actions 用 Node.js 26 和 pnpm 构建，Wrangler 上传当次验证通过的 `dist/`。站点以域名根路径为入口。
 
 在 GitHub 仓库的 Settings → Secrets and variables → Actions 配置以下值。
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `CLOUDFLARE_ACCOUNT_ID` | Secret | 目标账户 ID |
 | `CLOUDFLARE_API_TOKEN` | Secret | 限定到目标账户的 Cloudflare Pages Edit API Token |
-| `CLOUDFLARE_PAGES_PROJECT` | Variable | 独立 SQLite Viewer 的 Pages 项目名 |
+| `CLOUDFLARE_PAGES_PROJECT` | Variable | 独立 SQLite Lens 的 Pages 项目名 |
 
 拉取请求运行检查。推送到 `main` 或手动从 `main` 运行工作流时，通过检查的最新提交会自动发布。手工发布可在已验证的生产提交检出目录中导出上述变量，再执行 `make install`、`make check`、`make deploy`。
 

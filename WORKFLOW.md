@@ -1,4 +1,4 @@
-# Development Workflow — sqlite-viewer
+# Development Workflow — SQLite Lens
 
 Load this document when work involves specifications, contracts, implementation plans, or TDD. The concise defaults in [AGENTS.md](./AGENTS.md#development-workflow) govern all other work.
 

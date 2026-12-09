@@ -1,4 +1,4 @@
-# Context — sqlite-viewer
+# Context — SQLite Lens
 
 The **ubiquitous language** of this project. These terms MUST be used consistently in specs, code, comments, and conversation.
 

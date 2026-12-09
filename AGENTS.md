@@ -1,4 +1,4 @@
-# sqlite-viewer
+# SQLite Lens
 
 Keep code, contracts and conventions in this single-repository project.
 

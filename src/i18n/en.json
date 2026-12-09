@@ -1,6 +1,6 @@
 {
   "site": {
-    "title": "SQLite Viewer",
+    "title": "SQLite Lens",
     "metaDescription": "Inspect SQLite databases, browse schemas, run read-only SQL queries, and export CSV or JSON locally in your browser. Files never leave your device.",
     "summary": "Inspect schemas, run read-only SQL, and export results locally.",
     "trustSpec": "SQLite 3 (WASM) · Read-only · Files stay on this device",
@@ -21,10 +21,10 @@
     },
     "notFound": {
       "title": "Page not found",
-      "metaTitle": "Page Not Found | SQLite Viewer",
+      "metaTitle": "Page Not Found | SQLite Lens",
       "code": "HTTP 404 · Route not found",
-      "description": "This URL does not exist or has been retired. Return to the SQLite Viewer workspace to inspect a database.",
-      "backToWorkspace": "Open SQLite Viewer"
+      "description": "This URL does not exist or has been retired. Return to the SQLite Lens workspace to inspect a database.",
+      "backToWorkspace": "Open SQLite Lens"
     }
   },
   "common": {
@@ -110,9 +110,9 @@
       "fullTextTitle": "Cell content"
     },
     "descriptions": {
-      "aeoDefinition": "SQLite Viewer opens .db, .sqlite, and .sqlite3 files directly inside your browser using WebAssembly. Browse table schemas, run read-only SQL queries with autocomplete, and export results to CSV or JSON without uploading data.",
-      "whatIsTitle": "What is SQLite Viewer?",
-      "whatIsP1": "SQLite Viewer is a browser-native workspace for inspecting SQLite 3 databases without installing desktop clients or uploading files to a server. Open any local database or start with the built-in sample database to explore tables, views, indexes, and triggers.",
+      "aeoDefinition": "SQLite Lens opens .db, .sqlite, and .sqlite3 files directly inside your browser using WebAssembly. Browse table schemas, run read-only SQL queries with autocomplete, and export results to CSV or JSON without uploading data.",
+      "whatIsTitle": "What is SQLite Lens?",
+      "whatIsP1": "SQLite Lens is a browser-native workspace for inspecting SQLite 3 databases without installing desktop clients or uploading files to a server. Open any local database or start with the built-in sample database to explore tables, views, indexes, and triggers.",
       "whatIsP2": "Every database runs inside a dedicated Web Worker powered by sql.js (SQLite compiled to WebAssembly). The editor provides schema-aware autocomplete, syntax linting, formatting, query history, cursor pagination, and RFC 4180 CSV or JSON export.",
       "useCasesTitle": "Common use cases",
       "useCasesDesc1": "Mobile and desktop app debugging",
@@ -129,7 +129,7 @@
       "step3Title": "Sort, paginate, and export",
       "step3Text": "Click any column header to sort loaded rows by type, fetch additional pages from the cursor, and download results as CSV or JSON.",
       "faq1Q": "What SQLite file formats and sizes are supported?",
-      "faq1A": "SQLite Viewer opens standard SQLite 3 database files with .db, .sqlite, or .sqlite3 extensions up to 200 MB. Because the database loads into browser memory, practical limits also depend on available device RAM.",
+      "faq1A": "SQLite Lens opens standard SQLite 3 database files with .db, .sqlite, or .sqlite3 extensions up to 200 MB. Because the database loads into browser memory, practical limits also depend on available device RAM.",
       "faq2Q": "Is my database uploaded to any server?",
       "faq2A": "No. Your file is read locally in the browser and parsed inside an isolated Web Worker using same-origin sql.js WebAssembly. Database bytes and query results never leave your device.",
       "faq3Q": "Which SQL statements are supported?",
@@ -142,8 +142,8 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "metaTitle": "Privacy Policy | SQLite Viewer",
-    "metaDescription": "How SQLite Viewer handles database files, browser cookies, and local query history.",
+    "metaTitle": "Privacy Policy | SQLite Lens",
+    "metaDescription": "How SQLite Lens handles database files, browser cookies, and local query history.",
     "lastUpdated": "Last updated: December 9, 2026",
     "storageMatrixTitle": "Browser storage specification",
     "storageColKey": "Data / key",
@@ -159,7 +159,7 @@
     "storageRow3Loc": "localStorage (max 50 queries)",
     "storageRow3Purpose": "Retains recent read-only SQL queries locally; clearable anytime",
     "privacyStatementTitle": "Privacy statement",
-    "privacyStatementP1": "This Privacy Policy explains how OmniKit (\"we\", \"us\", or \"our\") handles information when you use SQLite Viewer (the \"Site\"). We design our tools to process user data locally and keep storage transparent.",
+    "privacyStatementP1": "This Privacy Policy explains how OmniKit (\"we\", \"us\", or \"our\") handles information when you use SQLite Lens (the \"Site\"). We design our tools to process user data locally and keep storage transparent.",
     "privacyStatementP2": "By using the Site, you acknowledge the data practices described on this page.",
     "infoCollectTitle": "Information we collect",
     "infoCollectP1": "Only minimal operational data required to serve static files is processed when you access the Site:",
@@ -205,17 +205,17 @@
   },
   "terms": {
     "title": "Terms of Service",
-    "metaTitle": "Terms of Service | SQLite Viewer",
-    "metaDescription": "Terms of Service for SQLite Viewer by OmniKit. Read the terms for using our browser-native read-only SQLite inspection tool.",
+    "metaTitle": "Terms of Service | SQLite Lens",
+    "metaDescription": "Terms of Service for SQLite Lens by OmniKit. Read the terms for using our browser-native read-only SQLite inspection tool.",
     "lastUpdated": "Last updated: December 9, 2026",
     "overviewTitle": "Overview",
-    "overviewP1": "Welcome to SQLite Viewer (the \"Site\"), operated by OmniKit (\"we\", \"us\", or \"our\"). SQLite Viewer is a free, browser-native utility for inspecting SQLite 3 database files locally.",
+    "overviewP1": "Welcome to SQLite Lens (the \"Site\"), operated by OmniKit (\"we\", \"us\", or \"our\"). SQLite Lens is a free, browser-native utility for inspecting SQLite 3 database files locally.",
     "overviewP2": "These Terms of Service (\"Terms\") govern your access to and use of the Site and its features (collectively, the \"Services\"). By accessing or using the Site, you agree to these Terms.",
     "acceptanceTitle": "Acceptance of terms",
     "acceptanceP1": "By accessing or using any part of the Site, you confirm that you have read, understood, and agree to be bound by these Terms. If you do not agree, do not use the Site.",
     "acceptanceP2": "You represent that you are at least 13 years of age, or the age of legal majority in your jurisdiction, whichever is greater. Users under the required age may use the Site only under the supervision of a parent or legal guardian who agrees to these Terms.",
     "servicesTitle": "Description of services",
-    "servicesP1": "SQLite Viewer executes locally in your browser using sql.js WebAssembly without uploading database files. Core capabilities and operational bounds include:",
+    "servicesP1": "SQLite Lens executes locally in your browser using sql.js WebAssembly without uploading database files. Core capabilities and operational bounds include:",
     "servicesList1": [
       "Local SQLite 3 file inspection for .db, .sqlite, and .sqlite3 files up to 200 MB, plus a built-in sample database",
       "Schema browser for tables, views, indexes, triggers, column types, primary keys, and foreign keys",
@@ -239,7 +239,7 @@
     "conductP2": "We reserve the right to restrict access to any user who violates these Terms.",
     "ipTitle": "Intellectual property",
     "ipP1": "The Site, including its original design, brand assets, copy, and source code, is owned by OmniKit and protected by applicable copyright, trademark, and intellectual property laws.",
-    "ipP2": "You may use SQLite Viewer for personal and commercial database inspection, but you may not copy, resell, or redistribute the Site itself without prior written consent.",
+    "ipP2": "You may use SQLite Lens for personal and commercial database inspection, but you may not copy, resell, or redistribute the Site itself without prior written consent.",
     "disclaimerTitle": "Disclaimers and limitation of liability",
     "disclaimerP1": "The Services are provided \"as is\" and \"as available\" without warranties of any kind, express or implied, including implied warranties of merchantability, fitness for a particular purpose, and non-infringement.",
     "disclaimerP2": "We do not warrant that the Site will be uninterrupted, error-free, or compatible with every malformed or non-standard SQLite file.",

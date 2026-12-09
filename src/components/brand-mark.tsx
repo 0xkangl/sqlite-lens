@@ -4,7 +4,7 @@ export type BrandMarkProps = {
 };
 
 /**
- * SQLite Viewer 精密分度页盘徽标（Datum Page Cylinder）：
+ * SQLite Lens 精密分度页盘徽标（Datum Page Cylinder）：
  * 三层平切存储盘片 + 右侧读写切口 + 工业朱红基准定位点。
  */
 export function BrandMark({ size = 18, className }: BrandMarkProps) {

@@ -1,6 +1,6 @@
-# 独立 SQLite Viewer
+# SQLite Lens
 
-首页提供独立部署的 SQLite Viewer，保留拖放和选择本地文件、内置示例、结构浏览、SQL 编辑与执行、查询历史、结果分页和 CSV、JSON 导出。界面仅支持英语，采用精密仪器风格（阳极氧化银锌亮色 / PVD 钨钢石墨暗色 + 工业朱红基准色）与专属几何徽标（Datum Page Cylinder），仅加载 Inter 与 JetBrains Mono 两套可变字体。
+首页提供独立部署的 SQLite Lens（`https://sqlite.omnikit.run`），保留拖放和选择本地文件、内置示例、结构浏览、SQL 编辑与执行、查询历史、结果分页和 CSV、JSON 导出。界面仅支持英语，采用精密仪器风格（阳极氧化银锌亮色 / PVD 钨钢石墨暗色 + 工业朱红基准色）与专属几何徽标（Datum Page Cylinder），仅加载 Inter 与 JetBrains Mono 两套可变字体。
 
 ## 主题、存储与安全契约
 
@@ -12,7 +12,7 @@
 ## 路由、Footer 与法务页面
 
 - 站点提供 3 个主要路由与自定义 404 页：
-  - `/`：SQLite Viewer 工作台、技术说明与 FAQ
+  - `/`：SQLite Lens 工作台、技术说明与 FAQ
   - `/privacy`：隐私政策（含浏览器存储透明矩阵）
   - `/terms`：服务条款
   - `/404.html`：未匹配路径兜底页

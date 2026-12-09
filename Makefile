@@ -17,7 +17,7 @@ preview: ## 预览生产构建
 typecheck: ## 检查 TypeScript 类型
 	pnpm typecheck
 
-test: ## 运行 SQLite Viewer 单元测试
+test: ## 运行 SQLite Lens 单元测试
 	pnpm test
 
 build: ## 生成 dist 静态文件
