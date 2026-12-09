@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clipboard, ClipboardCheck } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { t } from "../../i18n";
 import { showToast } from "../../libs/toast";
 import { Button } from "./button";
@@ -9,9 +9,7 @@ interface CopyButtonProps {
   className?: string;
   toast?: boolean;
   timeout?: number;
-  /** When true, always render the button — disabled state when content is empty */
   alwaysShow?: boolean;
-  /** When provided, renders as a labeled Button component matching toolbar style */
   label?: string;
 }
 
@@ -19,7 +17,7 @@ export function CopyButton({
   getContent,
   className = "",
   toast = true,
-  timeout = 3000,
+  timeout = 2400,
   alwaysShow = false,
   label,
 }: CopyButtonProps) {
@@ -30,20 +28,26 @@ export function CopyButton({
 
   const disabled = alwaysShow && !content;
 
-  function handleCopy() {
+  async function handleCopy() {
     if (disabled) return;
-    navigator.clipboard.writeText(content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), timeout);
-    if (toast) {
-      showToast("Copied", "success", timeout);
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), timeout);
+      if (toast) {
+        showToast(t("common.copied"), "success", timeout);
+      }
+    } catch {
+      if (toast) {
+        showToast(t("common.genericError"), "danger", timeout);
+      }
     }
   }
 
   const icon = copied ? (
-    <ClipboardCheck size={label ? 14 : 18} className="text-accent-cyan" />
+    <Check size={14} className="text-success" aria-hidden="true" />
   ) : (
-    <Clipboard size={label ? 14 : 18} />
+    <Copy size={14} aria-hidden="true" />
   );
 
   if (label) {
@@ -51,7 +55,7 @@ export function CopyButton({
       <Button
         variant="secondary"
         size="sm"
-        onClick={handleCopy}
+        onClick={() => void handleCopy()}
         disabled={disabled}
         className={className}
       >
@@ -64,10 +68,10 @@ export function CopyButton({
   return (
     <button
       type="button"
-      onClick={handleCopy}
+      onClick={() => void handleCopy()}
       disabled={disabled}
-      className={`text-fg-muted hover:text-accent-cyan transition-colors duration-200 ${disabled ? "opacity-30 cursor-not-allowed" : ""} ${className}`}
-      title="Copy"
+      className={`inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-transparent text-fg-secondary transition-[background-color,border-color,color] duration-100 hover:border-border-grid hover:bg-bg-rail hover:text-fg-primary cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${className}`}
+      title={t("common.copy")}
       aria-label={t("common.copy")}
     >
       {icon}

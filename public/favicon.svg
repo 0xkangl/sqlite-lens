@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .plate { fill: #ECEFF2; stroke: #BCC4CE; }
+    .platter { stroke: #121417; }
+    .datum { fill: #C93B17; }
+    @media (prefers-color-scheme: dark) {
+      .plate { fill: #1C2026; stroke: #3A414B; }
+      .platter { stroke: #ECEEF2; }
+      .datum { fill: #FF7340; }
+    }
+  </style>
+  <rect class="plate" x="2" y="2" width="60" height="60" rx="14" stroke-width="2"/>
+  <path
+    class="platter"
+    d="M 14 21 C 14 16.2 22.1 13 32 13 C 41.9 13 50 16.2 50 21 C 50 25.8 41.9 29 32 29 C 22.1 29 14 25.8 14 21 Z"
+    fill="none"
+    stroke-width="4.6"
+  />
+  <path
+    class="platter"
+    d="M 14 32.5 C 14 37.3 22.1 40.5 32 40.5 C 39.8 40.5 46.5 38.4 48.9 35.4"
+    fill="none"
+    stroke-width="4.6"
+    stroke-linecap="butt"
+  />
+  <path
+    class="platter"
+    d="M 14 44 C 14 48.8 22.1 52 32 52 C 41.9 52 50 48.8 50 44"
+    fill="none"
+    stroke-width="4.6"
+    stroke-linecap="butt"
+  />
+  <circle class="datum" cx="45.5" cy="31" r="5.4"/>
+</svg>

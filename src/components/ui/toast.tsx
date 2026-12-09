@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { t } from "../../i18n";
 
@@ -24,10 +24,10 @@ export function useToastContext() {
 let globalNextId = 0;
 
 const typeBorderColors: Record<ToastType, string> = {
-  success: "border-l-[#06D6A0]",
-  danger: "border-l-[#EF4444]",
-  info: "border-l-[#06D6A0]",
-  warning: "border-l-[#F59E0B]",
+  success: "border-l-success",
+  danger: "border-l-danger",
+  info: "border-l-info",
+  warning: "border-l-warning",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -40,12 +40,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       { id, message, type, group },
     ]);
     setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
+      setToasts((prev) => prev.filter((item) => item.id !== id));
     }, timeout);
   };
 
   const removeToast = (id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    setToasts((prev) => prev.filter((item) => item.id !== id));
   };
 
   return (
@@ -59,15 +59,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg bg-bg-elevated border border-border-default border-l-[3px] shadow-lg min-w-[280px] animate-[slideIn_0.2s_ease-out] ${typeBorderColors[toast.type]}`}
+            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[3px] bg-bg-plate border border-border-control border-l-[3px] bevel-cap min-w-[260px] max-w-[360px] animate-[slideIn_0.16s_ease-out] ${typeBorderColors[toast.type]}`}
           >
-            <span className="text-fg-primary text-sm flex-1">{toast.message}</span>
+            <span className="text-fg-primary text-[0.875rem] flex-1">{toast.message}</span>
             <button
+              type="button"
               onClick={() => removeToast(toast.id)}
-              className="text-fg-muted hover:text-fg-primary transition-colors"
+              className="grid h-6 w-6 place-items-center rounded-[2px] text-fg-muted hover:bg-bg-rail hover:text-fg-primary transition-[background-color,color] duration-100 cursor-pointer"
               aria-label={t("common.close")}
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           </div>
         ))}

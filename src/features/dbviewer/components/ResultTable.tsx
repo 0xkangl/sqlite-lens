@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { t } from "../../../i18n";
 import { ArrowUp, ArrowDown } from "lucide-react";
+import { t } from "../../../i18n";
 import { Button } from "../../../components/ui/button";
 import type { CellValue, RowsPayload, ExecResult } from "../../../libs/dbviewer/types";
 import { LOAD_ALL_CEILING } from "../../../libs/dbviewer/constants";
@@ -103,13 +103,13 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
     if (!cursorId || loadingMore) return;
     setLoadingMore(true);
     try {
-      const payload = await onLoadMore(cursorId);
+      const next = await onLoadMore(cursorId);
       setTabRows((prev) => {
         const existing = prev[activeTab] ?? [];
-        return { ...prev, [activeTab]: existing.concat(payload.rows) };
+        return { ...prev, [activeTab]: existing.concat(next.rows) };
       });
-      setTabDone((prev) => ({ ...prev, [activeTab]: payload.done }));
-      setTabElapsed((prev) => ({ ...prev, [activeTab]: payload.elapsedMs }));
+      setTabDone((prev) => ({ ...prev, [activeTab]: next.done }));
+      setTabElapsed((prev) => ({ ...prev, [activeTab]: next.elapsedMs }));
     } finally {
       setLoadingMore(false);
     }
@@ -124,11 +124,11 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
       let totalLoaded = tabRows[activeTab]?.length ?? 0;
       let isDone = false;
       while (!isDone && totalLoaded < LOAD_ALL_CEILING) {
-        const payload = await onLoadMore(curId);
-        allRows.push(...payload.rows);
-        totalLoaded += payload.rows.length;
-        isDone = payload.done;
-        curId = payload.cursorId;
+        const next = await onLoadMore(curId);
+        allRows.push(...next.rows);
+        totalLoaded += next.rows.length;
+        isDone = next.done;
+        curId = next.cursorId;
         if (totalLoaded >= LOAD_ALL_CEILING) {
           setCeilingHit(true);
           break;
@@ -148,11 +148,11 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
   if (currentResult && currentResult.kind !== "ok") {
     const msg = currentResult.kind === "error" ? currentResult.message : currentResult.reason;
     return (
-      <div>
+      <div className="flex flex-col bg-bg-readout">
         <ResultTabs result={execResult} activeIndex={activeTab} onSelect={setActiveTab} />
-        <div className="p-4 text-center">
-          <p className="text-sm text-danger">{msg}</p>
-          <pre className="mt-2 text-xs text-fg-muted font-mono whitespace-pre-wrap break-all max-w-lg mx-auto">
+        <div className="p-6 text-center">
+          <p className="text-[0.875rem] font-medium text-danger">{msg}</p>
+          <pre className="mt-2 text-[0.75rem] text-fg-muted font-mono whitespace-pre-wrap break-all max-w-lg mx-auto">
             {currentResult.sql}
           </pre>
         </div>
@@ -162,11 +162,13 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
 
   if (rows.length === 0 && done) {
     return (
-      <div>
+      <div className="flex flex-col bg-bg-readout">
         {tabs.length > 1 && (
           <ResultTabs result={execResult} activeIndex={activeTab} onSelect={setActiveTab} />
         )}
-        <p className="py-8 text-center text-fg-muted text-sm">{t("dbviewer.result.empty")}</p>
+        <p className="py-10 text-center text-fg-muted text-[0.875rem]">
+          {t("dbviewer.result.empty")}
+        </p>
       </div>
     );
   }
@@ -179,17 +181,14 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
   });
 
   return (
-    <div>
+    <div id={`result-panel-${activeTab}`} className="flex flex-col bg-bg-readout">
       {tabs.length > 1 && (
         <ResultTabs result={execResult} activeIndex={activeTab} onSelect={setActiveTab} />
       )}
 
-      <div
-        role="grid"
-        className="overflow-auto max-h-[60vh] border border-border-default rounded-lg"
-      >
-        <table className="w-full text-xs border-collapse">
-          <thead className="sticky top-0 bg-bg-elevated z-10 border-b border-border-default">
+      <div role="grid" className="overflow-auto max-h-[60vh] scrollbar-thin">
+        <table className="w-full text-[0.8125rem] border-collapse">
+          <thead className="sticky top-0 bg-bg-plate z-10 border-b border-border-grid">
             <tr>
               {columns.map((col, ci) => (
                 <th
@@ -203,34 +202,36 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
                       : "none"
                   }
                   onClick={() => cycleSort(ci)}
-                  className={`px-3 py-2 text-left font-medium text-fg-secondary whitespace-nowrap cursor-pointer select-none hover:bg-bg-input transition-colors ${ci === 0 ? "sticky left-0 bg-bg-elevated z-20" : ""}`}
+                  className={`px-3 py-2 text-left font-semibold text-fg-primary whitespace-nowrap cursor-pointer select-none hover:bg-bg-rail transition-[background-color] duration-100 ${ci === 0 ? "sticky left-0 bg-bg-plate z-20 border-r border-border-grid" : ""}`}
                 >
-                  <span className="flex items-center gap-1">
-                    <span className="text-fg-primary">{col.name}</span>
-                    <span className="text-fg-muted font-normal text-[10px]">{colTypes[ci]}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span>{col.name}</span>
+                    <span className="font-mono text-fg-muted font-normal text-[0.6875rem]">
+                      {colTypes[ci]}
+                    </span>
                     {sort?.colIndex === ci &&
                       (sort.dir === "asc" ? (
-                        <ArrowUp size={10} className="text-accent-cyan" />
+                        <ArrowUp size={11} className="text-signal-accent" aria-hidden="true" />
                       ) : (
-                        <ArrowDown size={10} className="text-accent-cyan" />
+                        <ArrowDown size={11} className="text-signal-accent" aria-hidden="true" />
                       ))}
                   </span>
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border-grid">
             {rows.map((row, ri) => (
               <tr
                 key={ri}
                 role="row"
-                className="border-b border-border-default/50 hover:bg-bg-input/50 transition-colors"
+                className="hover:bg-bg-plate/65 transition-[background-color] duration-100"
               >
                 {row.map((cell, ci) => (
                   <td
                     key={ci}
                     role="gridcell"
-                    className={`px-3 py-1.5 max-w-[300px] ${ci === 0 ? "sticky left-0 bg-bg-surface z-10" : ""}`}
+                    className={`px-3 py-1.5 max-w-[300px] ${ci === 0 ? "sticky left-0 bg-bg-readout z-10 border-r border-border-grid" : ""}`}
                   >
                     <ResultCell value={cell} onExpandLong={onExpandLong} />
                   </td>
@@ -241,14 +242,16 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-fg-secondary">
-        <span>
+      <div className="flex flex-wrap items-center gap-3 border-t border-border-grid bg-bg-plate px-3 py-2 text-[0.8125rem] text-fg-secondary">
+        <span className="font-mono">
           {t("dbviewer.result.rowsRange", {
             from: 1,
             to: rows.length,
           })}
         </span>
-        <span>{t("dbviewer.result.elapsed", { ms: elapsed })}</span>
+        <span className="font-mono text-fg-muted">
+          {t("dbviewer.result.elapsed", { ms: elapsed })}
+        </span>
 
         {!done && (
           <>
@@ -271,7 +274,11 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
           </>
         )}
 
-        {ceilingHit && <span className="text-amber-500 text-xs">{t("dbviewer.result.loadCeilingHit")}</span>}
+        {ceilingHit && (
+          <span className="text-warning text-[0.8125rem]">
+            {t("dbviewer.result.loadCeilingHit")}
+          </span>
+        )}
 
         <div className="ml-auto">
           <ExportButtons

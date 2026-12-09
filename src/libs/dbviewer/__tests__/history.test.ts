@@ -30,7 +30,7 @@ beforeEach(() => {
 
 describe("history", () => {
   it("uses the documented key", () => {
-    expect(HISTORY_KEY).toBe("okrun:dbviewer:history");
+    expect(HISTORY_KEY).toBe("sqlv:history");
   });
 
   it("starts empty", () => {

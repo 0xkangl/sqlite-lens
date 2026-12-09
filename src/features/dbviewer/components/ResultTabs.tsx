@@ -32,7 +32,7 @@ export function ResultTabs({ result, activeIndex, onSelect }: ResultTabsProps) {
   return (
     <div
       role="tablist"
-      className="flex gap-1 overflow-x-auto border-b border-border-default px-2 scrollbar-none"
+      className="flex overflow-x-auto border-b border-border-grid bg-bg-plate scrollbar-none"
     >
       {tabs.map((tab) => {
         const isActive = tab.index === activeIndex;
@@ -40,22 +40,21 @@ export function ResultTabs({ result, activeIndex, onSelect }: ResultTabsProps) {
         return (
           <button
             key={tab.index}
+            type="button"
             role="tab"
             aria-selected={isActive}
             aria-controls={`result-panel-${tab.index}`}
             onClick={() => onSelect(tab.index)}
-            className={`flex items-center gap-1 whitespace-nowrap border-b-2 -mb-px px-3 py-2 text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 whitespace-nowrap border-r border-border-grid border-t-2 px-3 py-2 text-[0.8125rem] transition-[background-color,color] duration-100 cursor-pointer ${
               isActive
                 ? isBad
-                  ? "border-danger text-danger"
-                  : "border-accent-cyan text-accent-cyan"
-                : "border-transparent text-fg-muted hover:text-fg-secondary"
+                  ? "border-t-danger bg-bg-readout font-semibold text-danger"
+                  : "border-t-signal-accent bg-bg-readout font-semibold text-fg-primary"
+                : "border-t-transparent font-medium text-fg-secondary hover:bg-bg-readout hover:text-fg-primary"
             }`}
           >
             <span>{t("dbviewer.result.tabName", { n: tab.index + 1 })}</span>
-            {isBad && (
-              <Badge className="!bg-danger/10 !text-danger !text-[10px] !px-1 !py-0">!</Badge>
-            )}
+            {isBad && <Badge variant="danger">!</Badge>}
           </button>
         );
       })}

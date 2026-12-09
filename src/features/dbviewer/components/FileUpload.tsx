@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { Database, FolderOpen, Upload } from "lucide-react";
 import { t } from "../../../i18n";
-import { Database, Upload } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import { showToast } from "../../../libs/toast";
 import { MAX_DB_BYTES, SAMPLE_DB_PATH } from "../../../libs/dbviewer/constants";
@@ -82,52 +82,79 @@ export function FileUpload({ onFile, disabled }: FileUploadProps) {
     }
   }
 
-  const borderClass =
+  const wellStateClass =
     drag === "over"
-      ? "border-accent-cyan bg-accent-cyan-dim/30 scale-[1.01]"
+      ? "border-signal-accent bg-signal-accent-dim"
       : drag === "invalid"
-        ? "border-danger bg-red-500/5"
-        : "border-dashed border-border-default";
+        ? "border-danger bg-danger/10"
+        : "border-border-control hover:border-signal-accent";
 
   return (
-    <div
-      onDragEnter={onDragEnter}
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
-      }}
-      onClick={() => !disabled && inputRef.current?.click()}
-      aria-disabled={disabled}
-      className={`flex flex-col items-center justify-center gap-3 rounded-xl border-2 ${borderClass} p-10 transition-all duration-200 cursor-pointer text-center ${disabled ? "opacity-60 pointer-events-none" : ""}`}
-    >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-cyan/10 text-accent-cyan">
-        {drag === "over" ? <Upload size={28} /> : <Database size={28} />}
+    <section className="machined-frame">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-grid bg-bg-rail px-3 py-2">
+        <div className="flex items-center gap-2">
+          <span className="inline-block h-1.5 w-1.5 shrink-0 bg-signal-accent" aria-hidden="true" />
+          <span className="text-[0.8125rem] font-semibold text-fg-primary">
+            {t("dbviewer.upload.railTitle")}
+          </span>
+        </div>
+        <span className="font-mono text-[0.8125rem] text-fg-muted">
+          {t("dbviewer.upload.railSpec")}
+        </span>
       </div>
-      <div>
-        <p className="text-fg-primary font-medium">
-          {drag === "over" ? t("dbviewer.upload.releaseToLoad") : t("dbviewer.upload.drop")}
-        </p>
-        <p className="text-fg-secondary text-sm mt-1">{t("dbviewer.upload.click")}</p>
-      </div>
-      <div className="flex items-center gap-2 mt-2">
-        <Button
-          variant="outline-cyan"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            void loadSample();
-          }}
-          disabled={disabled}
+
+      <div className="bg-bg-plate p-4 sm:p-6">
+        <div
+          onDragEnter={onDragEnter}
+          onDragOver={onDragOver}
+          onDragLeave={onDragLeave}
+          onDrop={onDrop}
+          className={`buffer-well flex flex-col items-center justify-center gap-4 rounded-[3px] border border-dashed px-6 py-12 text-center transition-[border-color,background-color] duration-150 ${wellStateClass} ${disabled ? "opacity-60 pointer-events-none" : ""}`}
         >
-          {t("dbviewer.upload.tryDemo")}
-        </Button>
+          <div className="grid h-12 w-12 place-items-center rounded-[4px] border border-border-grid bg-bg-plate text-signal-accent bevel-cap">
+            {drag === "over" ? (
+              <Upload size={22} aria-hidden="true" />
+            ) : (
+              <Database size={22} aria-hidden="true" />
+            )}
+          </div>
+
+          <div className="max-w-md space-y-1">
+            <p className="text-[1rem] font-semibold tracking-[-0.015em] text-fg-primary">
+              {drag === "over" ? t("dbviewer.upload.releaseToLoad") : t("dbviewer.upload.drop")}
+            </p>
+            <p className="text-[0.875rem] text-fg-secondary">{t("dbviewer.upload.click")}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => !disabled && inputRef.current?.click()}
+              disabled={disabled}
+            >
+              <FolderOpen size={15} aria-hidden="true" />
+              {t("dbviewer.upload.chooseFile")}
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => void loadSample()}
+              disabled={disabled}
+            >
+              {t("dbviewer.upload.tryDemo")}
+            </Button>
+          </div>
+
+          <input
+            ref={inputRef}
+            type="file"
+            accept={ACCEPT}
+            className="hidden"
+            onChange={onChange}
+          />
+        </div>
       </div>
-      <p className="text-fg-muted text-xs mt-2">{t("dbviewer.upload.privacy")}</p>
-      <input ref={inputRef} type="file" accept={ACCEPT} className="hidden" onChange={onChange} />
-    </div>
+    </section>
   );
 }

@@ -26,13 +26,12 @@ function tryCollapseJson(s: string): string | null {
 }
 
 export function ResultCell({ value, onExpandLong }: ResultCellProps) {
-
   if (value === null) {
-    return <span className="italic text-fg-muted text-xs">NULL</span>;
+    return <span className="italic font-mono text-fg-muted text-[0.75rem]">NULL</span>;
   }
 
   if (typeof value === "boolean") {
-    return <span className="font-mono text-right">{value ? 1 : 0}</span>;
+    return <span className="font-mono text-right text-fg-primary">{value ? 1 : 0}</span>;
   }
 
   if (typeof value === "bigint") {
@@ -60,7 +59,7 @@ export function ResultCell({ value, onExpandLong }: ResultCellProps) {
           a.click();
           URL.revokeObjectURL(url);
         }}
-        className="inline-flex items-center rounded-md bg-accent-cyan/10 px-2 py-0.5 text-xs font-mono text-accent-cyan hover:bg-accent-cyan/20 transition-colors cursor-pointer"
+        className="inline-flex items-center rounded-[2px] border border-signal-accent/35 bg-signal-accent-dim px-1.5 py-0.5 text-[0.75rem] font-mono text-signal-accent hover:border-signal-accent transition-[border-color] duration-100 cursor-pointer"
       >
         {t("dbviewer.cell.blob", { bytes: value.byteLength })}
       </button>
@@ -68,28 +67,30 @@ export function ResultCell({ value, onExpandLong }: ResultCellProps) {
   }
 
   if (value === "") {
-    return <span className="italic text-fg-muted text-xs">{t("dbviewer.cell.empty")}</span>;
+    return (
+      <span className="italic text-fg-muted text-[0.75rem]">{t("dbviewer.cell.empty")}</span>
+    );
   }
 
   if (value.length > LONG_TEXT_CHARS) {
-    const truncated = value.slice(0, LONG_TEXT_CHARS) + "\u2026";
+    const truncated = `${value.slice(0, LONG_TEXT_CHARS)}…`;
     return (
       <button
         type="button"
         onClick={() => onExpandLong?.(value)}
-        className="text-left text-fg-primary hover:text-accent-cyan transition-colors cursor-pointer"
+        className="text-left text-fg-primary hover:text-signal-accent transition-[color] duration-100 cursor-pointer"
         title={t("dbviewer.cell.expandLong")}
       >
-        <span className="font-mono text-xs break-all">{truncated}</span>
+        <span className="font-mono text-[0.75rem] break-all">{truncated}</span>
       </button>
     );
   }
 
   if (DATE_RE.test(value)) {
     const local = new Date(value);
-    const tooltip = isNaN(local.getTime()) ? undefined : local.toLocaleString();
+    const tooltip = Number.isNaN(local.getTime()) ? undefined : local.toLocaleString();
     return (
-      <span className="font-mono text-xs text-fg-primary" title={tooltip}>
+      <span className="font-mono text-[0.75rem] text-fg-primary" title={tooltip}>
         {value}
       </span>
     );
@@ -99,7 +100,7 @@ export function ResultCell({ value, onExpandLong }: ResultCellProps) {
   if (collapsed !== null) {
     return (
       <span
-        className="font-mono text-xs text-accent-purple max-w-[200px] truncate inline-block"
+        className="font-mono text-[0.75rem] text-accent-purple max-w-[200px] truncate inline-block"
         title={collapsed}
       >
         {collapsed}
@@ -107,7 +108,7 @@ export function ResultCell({ value, onExpandLong }: ResultCellProps) {
     );
   }
 
-  return <span className="font-mono text-xs text-fg-primary break-all">{value}</span>;
+  return <span className="font-mono text-[0.75rem] text-fg-primary break-all">{value}</span>;
 }
 
 export function inferColumnType(value: CellValue): string {

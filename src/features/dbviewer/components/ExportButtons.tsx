@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { t } from "../../../i18n";
 import { Download } from "lucide-react";
+import { t } from "../../../i18n";
 import { Button } from "../../../components/ui/button";
 import type { CellValue, ColumnMeta } from "../../../libs/dbviewer/types";
 import { toCsv, toJson } from "../../../libs/dbviewer/export";
@@ -37,9 +37,9 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
 
   if (!done && !confirming) {
     return (
-      <div className="flex items-center gap-2 text-xs text-fg-secondary">
-        <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>
-          <Download size={12} />
+      <div className="flex items-center gap-1.5">
+        <Button size="sm" variant="secondary" onClick={() => setConfirming(true)}>
+          <Download size={13} aria-hidden="true" />
           {t("dbviewer.result.exportCsv")}
         </Button>
       </div>
@@ -48,7 +48,7 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
 
   if (!done && confirming) {
     return (
-      <div className="flex items-center gap-2 text-xs text-fg-secondary rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-[3px] border border-warning/40 bg-bg-readout px-2.5 py-1.5 text-[0.8125rem] text-fg-secondary">
         <span>{t("dbviewer.result.exportConfirm", { loaded: rows.length })}</span>
         <Button size="sm" variant="outline" onClick={() => doExport("csv")}>
           {t("dbviewer.result.exportLoaded")}
@@ -68,13 +68,13 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <Button size="sm" variant="outline" onClick={() => doExport("csv")}>
-        <Download size={12} />
+    <div className="flex items-center gap-1.5">
+      <Button size="sm" variant="secondary" onClick={() => doExport("csv")}>
+        <Download size={13} aria-hidden="true" />
         {t("dbviewer.result.exportCsv")}
       </Button>
-      <Button size="sm" variant="outline" onClick={() => doExport("json")}>
-        <Download size={12} />
+      <Button size="sm" variant="secondary" onClick={() => doExport("json")}>
+        <Download size={13} aria-hidden="true" />
         {t("dbviewer.result.exportJson")}
       </Button>
     </div>

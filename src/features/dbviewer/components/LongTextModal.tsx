@@ -1,5 +1,6 @@
-import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { t } from "../../../i18n";
 import { CopyButton } from "../../../components/ui/copy-btn";
 
 interface LongTextModalProps {
@@ -9,31 +10,50 @@ interface LongTextModalProps {
 }
 
 export function LongTextModal({ text, open, onClose }: LongTextModalProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
   return (
-    <Dialog open={open} onClose={onClose} className="relative z-50">
-      <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
-      <div className="fixed inset-0 flex items-center justify-center p-4">
-        <DialogPanel className="w-full max-w-3xl rounded-xl border border-border-default bg-bg-elevated shadow-2xl">
-          <div className="flex items-center justify-between border-b border-border-default px-4 py-3">
-            <DialogTitle className="text-sm font-medium text-fg-primary">Full text</DialogTitle>
-            <div className="flex items-center gap-2">
-              <CopyButton getContent={() => text} />
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-lg p-1 text-fg-muted hover:text-fg-primary transition-colors"
-              >
-                <X size={16} />
-              </button>
-            </div>
-          </div>
-          <div className="max-h-[70vh] overflow-auto p-4">
-            <pre className="whitespace-pre-wrap break-words font-mono text-xs text-fg-primary leading-relaxed">
-              {text}
-            </pre>
-          </div>
-        </DialogPanel>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) onClose();
+      }}
+      className="instrument-dialog"
+    >
+      <div className="flex items-center justify-between border-b border-border-grid bg-bg-rail px-4 py-2.5">
+        <h2 id={titleId} className="text-[0.875rem] font-semibold text-fg-primary">
+          {t("dbviewer.cell.fullTextTitle")}
+        </h2>
+        <div className="flex items-center gap-1.5">
+          <CopyButton getContent={() => text} />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+            className="grid h-7 w-7 place-items-center rounded-[2px] border border-transparent text-fg-secondary transition-[background-color,border-color,color] duration-100 hover:border-border-grid hover:bg-bg-plate hover:text-fg-primary cursor-pointer"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
       </div>
-    </Dialog>
+      <div className="buffer-well max-h-[70dvh] overflow-auto p-4 scrollbar-thin">
+        <pre className="whitespace-pre-wrap break-words font-mono text-[0.8125rem] text-fg-primary leading-relaxed">
+          {text}
+        </pre>
+      </div>
+    </dialog>
   );
 }

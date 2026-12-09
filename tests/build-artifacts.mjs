@@ -1,9 +1,23 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 const dist = new URL("../dist/", import.meta.url);
+
+function extractInlineBootstrapScript(html) {
+  const matches = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const inlineScripts = matches
+    .filter(([, attrs, body]) => {
+      const hasSrc = /\bsrc\s*=/i.test(attrs);
+      const isModule = /\btype\s*=\s*["']module["']/i.test(attrs);
+      return !hasSrc && !isModule && body.trim().length > 0;
+    })
+    .map(([, , body]) => body);
+
+  return inlineScripts[0] ?? null;
+}
 
 test("the production homepage and SQLite worker link to deployable assets", async () => {
   const homepage = new URL("index.html", dist);
@@ -12,6 +26,24 @@ test("the production homepage and SQLite worker link to deployable assets", asyn
   const html = await readFile(homepage, "utf8");
   const entryPath = html.match(/<script\b[^>]*\bsrc="(\/assets\/[^"]+\.js)"/)?.[1];
   assert.match(html, /<title>SQLite Viewer<\/title>/i);
+  assert.match(
+    html,
+    /<meta\b[^>]*\bname="color-scheme"[^>]*\bcontent="light dark"[^>]*>/i,
+    "the homepage must declare color-scheme metadata",
+  );
+  assert.match(
+    html,
+    /<link\b[^>]*\brel="icon"[^>]*\bhref="\/favicon\.svg"[^>]*\btype="image\/svg\+xml"[^>]*>/i,
+    "the homepage must link to /favicon.svg",
+  );
+
+  const inlineScript = extractInlineBootstrapScript(html);
+  assert.ok(inlineScript, "the homepage must include a synchronous inline theme bootstrap script");
+  assert.ok(
+    inlineScript.includes("sqlv:th"),
+    "the inline theme bootstrap script must reference the sqlv:th cookie",
+  );
+
   assert.ok(entryPath, "the homepage must link to the built application");
   assert.ok(existsSync(new URL(entryPath.slice(1), dist)), "the entry must exist");
 
@@ -38,4 +70,95 @@ test("the production build serves the sample SQLite database", async () => {
   const sample = await readFile(samplePath);
 
   assert.equal(sample.subarray(0, 16).toString(), "SQLite format 3\0");
+});
+
+test("the production build publishes static SVG brand assets", async () => {
+  for (const asset of ["favicon.svg", "og-image.svg"]) {
+    const assetPath = new URL(asset, dist);
+    assert.ok(existsSync(assetPath), `dist/${asset} must exist`);
+
+    const content = await readFile(assetPath, "utf8");
+    assert.ok(
+      content.trimStart().startsWith("<svg"),
+      `dist/${asset} must start with <svg`,
+    );
+  }
+});
+
+test("dist/_headers enforces CSP without unsafe-inline and matches the inline theme script hash", async () => {
+  const headersPath = new URL("_headers", dist);
+  const homepagePath = new URL("index.html", dist);
+  assert.ok(existsSync(headersPath), "dist/_headers must exist");
+  assert.ok(existsSync(homepagePath), "dist/index.html must exist");
+
+  const [headers, html] = await Promise.all([
+    readFile(headersPath, "utf8"),
+    readFile(homepagePath, "utf8"),
+  ]);
+
+  const scriptSrc = headers.match(/script-src\s+([^;\r\n]+)/i)?.[1];
+  assert.ok(scriptSrc, "dist/_headers must define a script-src CSP directive");
+  assert.doesNotMatch(
+    scriptSrc,
+    /'unsafe-inline'/i,
+    "script-src must not include 'unsafe-inline'",
+  );
+
+  const inlineScript = extractInlineBootstrapScript(html);
+  assert.ok(inlineScript, "dist/index.html must contain the inline theme bootstrap script");
+
+  const digest = createHash("sha256").update(inlineScript).digest("base64");
+  assert.ok(
+    scriptSrc.includes(`'sha256-${digest}'`),
+    `script-src must include 'sha256-${digest}' for the inline theme bootstrap script`,
+  );
+});
+
+test("the production build prerenders legal and 404 static pages with matching theme bootstrap", async () => {
+  const homepageHtml = await readFile(new URL("index.html", dist), "utf8");
+  const expectedBootstrap = extractInlineBootstrapScript(homepageHtml);
+  assert.ok(expectedBootstrap, "dist/index.html must contain the theme bootstrap script");
+
+  const privacyPath = new URL("privacy.html", dist);
+  assert.ok(existsSync(privacyPath), "dist/privacy.html must exist");
+  const privacyHtml = await readFile(privacyPath, "utf8");
+  assert.match(privacyHtml, /<title>Privacy Policy \| SQLite Viewer<\/title>/i);
+  assert.ok(privacyHtml.includes("sqlv:th"), "privacy page must mention sqlv:th");
+  assert.ok(privacyHtml.includes("sqlv:history"), "privacy page must mention sqlv:history");
+  assert.ok(
+    privacyHtml.includes("contact@omnikit.run"),
+    "privacy page must mention contact@omnikit.run",
+  );
+  assert.ok(privacyHtml.includes("OmniKit"), "privacy page must mention OmniKit");
+  assert.equal(
+    extractInlineBootstrapScript(privacyHtml),
+    expectedBootstrap,
+    "privacy page must include the same theme bootstrap script as index.html",
+  );
+
+  const termsPath = new URL("terms.html", dist);
+  assert.ok(existsSync(termsPath), "dist/terms.html must exist");
+  const termsHtml = await readFile(termsPath, "utf8");
+  assert.match(termsHtml, /<title>Terms of Service \| SQLite Viewer<\/title>/i);
+  assert.ok(
+    termsHtml.includes("contact@omnikit.run"),
+    "terms page must mention contact@omnikit.run",
+  );
+  assert.ok(termsHtml.includes("OmniKit"), "terms page must mention OmniKit");
+  assert.equal(
+    extractInlineBootstrapScript(termsHtml),
+    expectedBootstrap,
+    "terms page must include the same theme bootstrap script as index.html",
+  );
+
+  const notFoundPath = new URL("404.html", dist);
+  assert.ok(existsSync(notFoundPath), "dist/404.html must exist");
+  const notFoundHtml = await readFile(notFoundPath, "utf8");
+  assert.match(notFoundHtml, /<title>Page Not Found \| SQLite Viewer<\/title>/i);
+  assert.match(notFoundHtml, /<a\b[^>]*\bhref="\/"[^>]*>/i, "404 page must link back to /");
+  assert.equal(
+    extractInlineBootstrapScript(notFoundHtml),
+    expectedBootstrap,
+    "404 page must include the same theme bootstrap script as index.html",
+  );
 });

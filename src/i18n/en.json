@@ -1,44 +1,89 @@
 {
+  "site": {
+    "title": "SQLite Viewer",
+    "metaDescription": "Inspect SQLite databases, browse schemas, run read-only SQL queries, and export CSV or JSON locally in your browser. Files never leave your device.",
+    "summary": "Inspect schemas, run read-only SQL, and export results locally.",
+    "trustSpec": "SQLite 3 (WASM) · Read-only · Files stay on this device",
+    "skipToMain": "Skip to main content",
+    "nav": {
+      "mainNavigation": "Main navigation",
+      "workspace": "Workspace",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "switchToLight": "Switch to light mode",
+      "switchToDark": "Switch to dark mode"
+    },
+    "footer": {
+      "copyright": "{year} OmniKit. All rights reserved.",
+      "legalLabel": "Legal and contact",
+      "terms": "Terms",
+      "privacy": "Privacy"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "metaTitle": "Page Not Found | SQLite Viewer",
+      "code": "HTTP 404 · Route not found",
+      "description": "This URL does not exist or has been retired. Return to the SQLite Viewer workspace to inspect a database.",
+      "backToWorkspace": "Open SQLite Viewer"
+    }
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close",
+    "genericError": "Something went wrong.",
+    "descriptions": {
+      "faqTitle": "Frequently asked questions"
+    }
+  },
   "dbviewer": {
     "upload": {
-      "drop": "Drag and drop a .db, .sqlite, or .sqlite3 file here",
-      "click": "or click to choose a file",
-      "tryDemo": "Try sample database",
-      "releaseToLoad": "Release to load",
-      "unsupported": "Unsupported file type",
-      "tooLarge": "File exceeds 200 MB limit.",
-      "engineFailed": "Could not load SQLite engine. Check network or reload.",
-      "initializing": "Initializing engine…",
-      "privacy": "All data processed locally in your browser"
+      "railTitle": "Local SQLite file",
+      "railSpec": ".db · .sqlite · .sqlite3 · Up to 200 MB",
+      "drop": "Drop a SQLite database file here",
+      "click": "Or choose a file from disk. Your database stays in browser memory and is never uploaded.",
+      "chooseFile": "Choose SQLite file",
+      "tryDemo": "Load sample database",
+      "releaseToLoad": "Release to open database",
+      "unsupported": "Unsupported file type. Use .db, .sqlite, or .sqlite3.",
+      "tooLarge": "File exceeds the 200 MB limit.",
+      "engineFailed": "Could not load the SQLite WebAssembly engine. Check your connection or reload.",
+      "initializing": "Initializing SQLite engine…"
     },
     "info": {
-      "close": "Close"
+      "close": "Close database",
+      "tablesCount": "{count} tables",
+      "viewsCount": "{count} views"
     },
     "sidebar": {
-      "tables": "TABLES",
-      "views": "VIEWS",
-      "indexes": "INDEXES",
-      "triggers": "TRIGGERS",
+      "ariaLabel": "Database schema",
+      "tables": "Tables",
+      "views": "Views",
+      "indexes": "Indexes",
+      "triggers": "Triggers",
       "collapse": "Collapse sidebar",
       "expand": "Expand sidebar"
     },
     "schema": {
       "foreignKeys": "Foreign keys",
       "indexes": "Indexes",
-      "rowCount": "Rows: {count}",
+      "rowCount": "{count} rows",
       "rowCountLoading": "Counting rows…",
-      "name": "Name",
+      "name": "Column",
       "type": "Type",
-      "nullable": "Nullable",
+      "nullable": "Null",
       "default": "Default",
-      "pk": "PK"
+      "pk": "PK",
+      "preview": "SELECT *"
     },
     "editor": {
+      "title": "SQL query",
       "run": "Run",
       "stop": "Stop",
       "format": "Format",
-      "compress": "Compress",
+      "minify": "Minify",
       "clear": "Clear",
+      "history": "History",
       "noHistory": "No queries yet",
       "clearHistory": "Clear history"
     },
@@ -48,48 +93,160 @@
       "rowsRange": "Rows {from}–{to}",
       "elapsed": "{ms} ms",
       "loadMore": "Load more",
-      "loadAll": "Load all (max 100k)",
-      "loadCeilingHit": "Stopped at 100,000-row ceiling.",
+      "loadAll": "Load all (up to 100k)",
+      "loadCeilingHit": "Stopped at 100,000-row limit.",
       "exportCsv": "Export CSV",
       "exportJson": "Export JSON",
-      "empty": "No results",
+      "empty": "Query returned no rows.",
       "tabName": "Result {n}",
-      "exportConfirm": "Cursor is not done. Export current {loaded} rows, or load all first?",
-      "exportLoaded": "Export current rows",
-      "exportLoadAll": "Load all then export"
+      "exportConfirm": "More rows are available. Export the {loaded} loaded rows, or load all first?",
+      "exportLoaded": "Export loaded",
+      "exportLoadAll": "Load all & export"
     },
     "cell": {
       "empty": "(empty)",
       "blob": "BLOB · {bytes} B",
-      "expandLong": "Show full text"
+      "expandLong": "Show full text",
+      "fullTextTitle": "Cell content"
     },
     "descriptions": {
-      "whatIsTitle": "What is the SQLite Viewer?",
-      "aeoDefinition": "SQLite Viewer is a free online tool for opening and exploring SQLite database files in your browser. Run SQL queries with autocomplete, browse tables, and export to CSV or JSON. No data leaves your device.",
-      "whatIsP1": "The SQLite Viewer lets you open and explore SQLite database files directly in your browser — no server upload required. Run SQL queries, browse tables, and export data to CSV or JSON. Powered by sql.js (WebAssembly).",
-      "whatIsP2": "Powered by sql.js (SQLite compiled to WebAssembly), it supports autocomplete, query history, pagination, and handles databases up to browser memory limits.",
-      "faq1Q": "What databases can I view?",
-      "faq1A": "The tool supports SQLite database files (.db, .sqlite, .sqlite3). Open any SQLite file to browse tables, run queries, and export data.",
-      "faq2Q": "Is my database uploaded to a server?",
-      "faq2A": "No. The database is loaded into browser memory using sql.js (SQLite compiled to WebAssembly). All operations happen locally.",
-      "faq3Q": "What SQL features are supported?",
-      "faq3A": "Full read-only SQLite SQL syntax including SELECT, JOINs, subqueries, aggregations, EXPLAIN, and PRAGMA. Write operations (INSERT, UPDATE, DELETE, DDL) are rejected for safety. The editor provides autocomplete for table and column names."
+      "aeoDefinition": "SQLite Viewer opens .db, .sqlite, and .sqlite3 files directly inside your browser using WebAssembly. Browse table schemas, run read-only SQL queries with autocomplete, and export results to CSV or JSON without uploading data.",
+      "whatIsTitle": "What is SQLite Viewer?",
+      "whatIsP1": "SQLite Viewer is a browser-native workspace for inspecting SQLite 3 databases without installing desktop clients or uploading files to a server. Open any local database or start with the built-in sample database to explore tables, views, indexes, and triggers.",
+      "whatIsP2": "Every database runs inside a dedicated Web Worker powered by sql.js (SQLite compiled to WebAssembly). The editor provides schema-aware autocomplete, syntax linting, formatting, query history, cursor pagination, and RFC 4180 CSV or JSON export.",
+      "useCasesTitle": "Common use cases",
+      "useCasesDesc1": "Mobile and desktop app debugging",
+      "useCasesP1": "Inspect local .sqlite databases exported from iOS simulators, Android emulators, or Electron apps without configuring command-line tools.",
+      "useCasesDesc2": "Dataset and backup verification",
+      "useCasesP2": "Verify table schemas, foreign keys, indexes, and row counts in archived database snapshots, then export filtered slices to CSV or JSON.",
+      "useCasesDesc3": "Safe read-only analysis",
+      "useCasesP3": "Run ad-hoc SELECT queries, CTEs, JOINs, and EXPLAIN plans while the built-in read-only guard blocks accidental INSERT, UPDATE, DELETE, or DDL changes.",
+      "stepsTitle": "How to inspect a SQLite database",
+      "step1Title": "Open a local file or sample database",
+      "step1Text": "Drop a .db, .sqlite, or .sqlite3 file up to 200 MB onto the workspace, or load the built-in sample database to try the interface immediately.",
+      "step2Title": "Explore schemas or run SQL",
+      "step2Text": "Expand tables in the sidebar to inspect columns, primary keys, and foreign keys. Double-click any table to preview rows, or write SQL and press Cmd/Ctrl+Enter to execute.",
+      "step3Title": "Sort, paginate, and export",
+      "step3Text": "Click any column header to sort loaded rows by type, fetch additional pages from the cursor, and download results as CSV or JSON.",
+      "faq1Q": "What SQLite file formats and sizes are supported?",
+      "faq1A": "SQLite Viewer opens standard SQLite 3 database files with .db, .sqlite, or .sqlite3 extensions up to 200 MB. Because the database loads into browser memory, practical limits also depend on available device RAM.",
+      "faq2Q": "Is my database uploaded to any server?",
+      "faq2A": "No. Your file is read locally in the browser and parsed inside an isolated Web Worker using same-origin sql.js WebAssembly. Database bytes and query results never leave your device.",
+      "faq3Q": "Which SQL statements are supported?",
+      "faq3A": "Full read-only SQLite syntax is supported, including SELECT, WITH common table expressions, JOINs, subqueries, window functions, aggregations, EXPLAIN, and safe read-only PRAGMA statements. Write statements (INSERT, UPDATE, DELETE, and DDL) are rejected before execution.",
+      "faq4Q": "Where is my query history stored?",
+      "faq4A": "Recent queries (up to 50 unique entries) are saved in your browser's localStorage under the sqlv:history key for this origin. You can clear history at any time from the History menu in the SQL editor.",
+      "faq5Q": "How does pagination and large-result export work?",
+      "faq5A": "Queries stream rows from the Web Worker in 500-row pages so the interface stays responsive. You can load additional pages or pull up to 100,000 rows before exporting to CSV or JSON, and abort long-running queries at any time."
     }
   },
-  "common": {
-    "copy": "Copy",
-    "close": "Close",
-    "genericError": "Something went wrong.",
-    "alert": {
-      "notTransferred": "All processing happens locally in your browser — nothing is sent to any server",
-      "filesNotTransferred": "Your files never leave your device — all processing is done locally"
-    },
-    "descriptions": {
-      "faqTitle": "Frequently Asked Questions"
-    }
+  "privacy": {
+    "title": "Privacy Policy",
+    "metaTitle": "Privacy Policy | SQLite Viewer",
+    "metaDescription": "How SQLite Viewer handles database files, browser cookies, and local query history.",
+    "lastUpdated": "Last updated: December 9, 2026",
+    "storageMatrixTitle": "Browser storage specification",
+    "storageColKey": "Data / key",
+    "storageColLocation": "Location",
+    "storageColPurpose": "Purpose",
+    "storageRow1Key": "SQLite files & query results",
+    "storageRow1Loc": "Browser RAM (Web Worker)",
+    "storageRow1Purpose": "Parsed locally via sql.js WebAssembly; never transmitted",
+    "storageRow2Key": "sqlv:th",
+    "storageRow2Loc": "First-party cookie (SameSite=Lax)",
+    "storageRow2Purpose": "Stores manual light or dark theme override without page flash",
+    "storageRow3Key": "sqlv:history",
+    "storageRow3Loc": "localStorage (max 50 queries)",
+    "storageRow3Purpose": "Retains recent read-only SQL queries locally; clearable anytime",
+    "privacyStatementTitle": "Privacy statement",
+    "privacyStatementP1": "This Privacy Policy explains how OmniKit (\"we\", \"us\", or \"our\") handles information when you use SQLite Viewer (the \"Site\"). We design our tools to process user data locally and keep storage transparent.",
+    "privacyStatementP2": "By using the Site, you acknowledge the data practices described on this page.",
+    "infoCollectTitle": "Information we collect",
+    "infoCollectP1": "Only minimal operational data required to serve static files is processed when you access the Site:",
+    "infoCollectList1": [
+      "Cloudflare Pages hosts the Site and processes standard HTTP requests needed to deliver static HTML, JavaScript, CSS, WebAssembly, and sample database assets."
+    ],
+    "infoCollectP2": "Database files (.db, .sqlite, .sqlite3), schema metadata, SQL statements, and exported CSV or JSON files are processed exclusively inside your browser. Zero database bytes or query strings are sent to any server.",
+    "infoUseTitle": "How we use information",
+    "infoUseP1": "Operational request data handled by our hosting provider is used solely to:",
+    "infoUseList1": [
+      "Deliver the Site and maintain its availability, performance, and security."
+    ],
+    "infoUseP2": "We do not sell, rent, or share personal information with third parties, and we do not embed third-party advertising networks or behavioral analytics trackers.",
+    "cookiesTitle": "Cookies and browser storage",
+    "cookiesP1": "The Site uses minimal first-party browser storage strictly for local functionality:",
+    "cookiesList1": [
+      "First-party cookie sqlv:th stores your manual light or dark theme preference so pages render immediately without a flash of the wrong theme. Switching back to match your system preference removes this cookie.",
+      "Browser localStorage key sqlv:history stores up to 50 recent SQL queries on your device so you can recall them across sessions. This data is never sent to any server."
+    ],
+    "cookiesP2": "You can clear or block cookies and localStorage at any time through your browser settings, or clear query history directly inside the SQL editor.",
+    "hostingTitle": "Hosting and request processing",
+    "hostingP1": "Cloudflare Pages hosts the static Site and serves all application files, including the sql.js WebAssembly runtime, from the same origin.",
+    "dataSecurityTitle": "Data security",
+    "dataSecurityP1": "Because SQLite files stay in local browser memory and never cross the network, exposure risk is minimized by architecture. We also enforce strict Content Security Policy headers on static responses. No software environment is 100% immune to risk, so keep your browser and device up to date.",
+    "yourRightsTitle": "Your rights",
+    "yourRightsP1": "Depending on your jurisdiction, you may have rights regarding personal information:",
+    "yourRightsList1": [
+      "Access: Request access to personal information we may hold about you.",
+      "Correction: Request correction of inaccurate or incomplete personal information.",
+      "Deletion: Request deletion of personal information, subject to legal exceptions.",
+      "Restriction: Object to or request restriction of certain processing where applicable.",
+      "Portability: Request personal information in a structured, machine-readable format where applicable."
+    ],
+    "yourRightsP2": "Because database files and local preferences never leave your device, you can exercise direct control by clearing site data in your browser. For any privacy request, contact us using the email below.",
+    "dataRetentionTitle": "Data retention",
+    "dataRetentionP1": "Database bytes live only in volatile browser memory until you close the database or tab. Local preferences (sqlv:th and sqlv:history) remain on your device until you clear them.",
+    "childrenTitle": "Children's privacy",
+    "childrenP1": "The Site is not directed at children under 13 years of age, and we do not knowingly collect personal information from children under 13. If you believe we have inadvertently received such information, please contact us for prompt deletion.",
+    "changesTitle": "Changes to this policy",
+    "changesP1": "We may update this Privacy Policy to reflect changes in technology, practices, or legal requirements. Updates will appear on this page with a revised \"Last updated\" date.",
+    "contactTitle": "Contact us",
+    "contactP1": "If you have questions about this Privacy Policy or our data practices, contact OmniKit at {email}."
   },
-  "site": {
-    "title": "SQLite Viewer",
-    "theme": "Toggle theme"
+  "terms": {
+    "title": "Terms of Service",
+    "metaTitle": "Terms of Service | SQLite Viewer",
+    "metaDescription": "Terms of Service for SQLite Viewer by OmniKit. Read the terms for using our browser-native read-only SQLite inspection tool.",
+    "lastUpdated": "Last updated: December 9, 2026",
+    "overviewTitle": "Overview",
+    "overviewP1": "Welcome to SQLite Viewer (the \"Site\"), operated by OmniKit (\"we\", \"us\", or \"our\"). SQLite Viewer is a free, browser-native utility for inspecting SQLite 3 database files locally.",
+    "overviewP2": "These Terms of Service (\"Terms\") govern your access to and use of the Site and its features (collectively, the \"Services\"). By accessing or using the Site, you agree to these Terms.",
+    "acceptanceTitle": "Acceptance of terms",
+    "acceptanceP1": "By accessing or using any part of the Site, you confirm that you have read, understood, and agree to be bound by these Terms. If you do not agree, do not use the Site.",
+    "acceptanceP2": "You represent that you are at least 13 years of age, or the age of legal majority in your jurisdiction, whichever is greater. Users under the required age may use the Site only under the supervision of a parent or legal guardian who agrees to these Terms.",
+    "servicesTitle": "Description of services",
+    "servicesP1": "SQLite Viewer executes locally in your browser using sql.js WebAssembly without uploading database files. Core capabilities and operational bounds include:",
+    "servicesList1": [
+      "Local SQLite 3 file inspection for .db, .sqlite, and .sqlite3 files up to 200 MB, plus a built-in sample database",
+      "Schema browser for tables, views, indexes, triggers, column types, primary keys, and foreign keys",
+      "Read-only SQL editor with autocomplete, linting, formatting, minifying, and local query history (sqlv:history)",
+      "Read-only safety enforcement that blocks write statements (INSERT, UPDATE, DELETE, and DDL) so source files remain unmodified",
+      "Paginated result grid with column sorting, cursor streaming (up to 100,000 rows for full-load export), and RFC 4180 CSV or JSON export"
+    ],
+    "servicesP2": "We may update, modify, or discontinue features at any time without prior notice.",
+    "responsibilityTitle": "Local data and user responsibility",
+    "responsibilityP1": "You are solely responsible for ensuring you have the legal right and authorization to open, query, and export any database file you load into the Site.",
+    "responsibilityP2": "Query outputs and exported CSV or JSON files are provided for inspection and convenience. Independently verify results before relying on them for compliance, financial, or production-critical decisions.",
+    "conductTitle": "User conduct",
+    "conductP1": "You agree not to misuse the Site or its hosting infrastructure. Prohibited activities include:",
+    "conductList1": [
+      "Using the Site for any unlawful purpose or in violation of applicable laws or regulations",
+      "Attempting to gain unauthorized access to the Site's hosting infrastructure or deployment systems",
+      "Interfering with or disrupting the Site's availability or delivery networks",
+      "Deploying automated bots or scrapers in a way that imposes unreasonable load on hosting resources",
+      "Reproducing, redistributing, or republishing the Site's proprietary design or source code without permission"
+    ],
+    "conductP2": "We reserve the right to restrict access to any user who violates these Terms.",
+    "ipTitle": "Intellectual property",
+    "ipP1": "The Site, including its original design, brand assets, copy, and source code, is owned by OmniKit and protected by applicable copyright, trademark, and intellectual property laws.",
+    "ipP2": "You may use SQLite Viewer for personal and commercial database inspection, but you may not copy, resell, or redistribute the Site itself without prior written consent.",
+    "disclaimerTitle": "Disclaimers and limitation of liability",
+    "disclaimerP1": "The Services are provided \"as is\" and \"as available\" without warranties of any kind, express or implied, including implied warranties of merchantability, fitness for a particular purpose, and non-infringement.",
+    "disclaimerP2": "We do not warrant that the Site will be uninterrupted, error-free, or compatible with every malformed or non-standard SQLite file.",
+    "disclaimerP3": "To the fullest extent permitted by law, OmniKit shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of data, profits, or goodwill, arising from your use of or inability to use the Site.",
+    "changesTitle": "Changes to terms",
+    "changesP1": "We may revise these Terms from time to time. Updated Terms will be posted on this page with a revised \"Last updated\" date. Continued use of the Site after changes take effect constitutes acceptance of the updated Terms.",
+    "contactTitle": "Contact us",
+    "contactP1": "If you have questions about these Terms, contact OmniKit at {email}."
   }
 }

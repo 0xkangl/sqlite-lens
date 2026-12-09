@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "../../../i18n";
 import { Play, Square, FileText, Minimize2, Trash2, PanelLeftOpen } from "lucide-react";
 import {
   EditorView,
@@ -13,6 +12,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirro
 import { sql, SQLite } from "@codemirror/lang-sql";
 import { autocompletion, closeBrackets, completionKeymap } from "@codemirror/autocomplete";
 import { linter } from "@codemirror/lint";
+import { t } from "../../../i18n";
 import { Button } from "../../../components/ui/button";
 import { useTheme } from "../../../libs/theme";
 import { lightTheme, darkTheme } from "../../../libs/dbviewer/codemirror-theme";
@@ -35,6 +35,7 @@ interface Props {
   initialSql?: string;
   sidebarCollapsed?: boolean;
   onToggleSidebar?: () => void;
+  fillHeight?: boolean;
 }
 
 export function SqlEditor({
@@ -45,6 +46,7 @@ export function SqlEditor({
   initialSql,
   sidebarCollapsed,
   onToggleSidebar,
+  fillHeight = false,
 }: Props) {
   const { theme } = useTheme();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -52,7 +54,6 @@ export function SqlEditor({
   const [themeCompartment] = useState(() => new Compartment());
   const [completionCompartment] = useState(() => new Compartment());
   const indexRef = useRef<SchemaIndex | null>(null);
-  // Keep latest callback values in refs so the keymap closure never goes stale
   const isRunningRef = useRef(isRunning);
   const onRunRef = useRef(onRun);
   const onAbortRef = useRef(onAbort);
@@ -170,7 +171,7 @@ export function SqlEditor({
     if (!text.trim()) return;
     setValue(formatSql(text));
   }
-  function onClickCompress() {
+  function onClickMinify() {
     const text = getValue();
     if (!text.trim()) return;
     setValue(compressSql(text));
@@ -178,54 +179,66 @@ export function SqlEditor({
   function onClickClear() {
     setValue("");
   }
-  function onPickHistory(sql: string) {
+  function onPickHistory(sqlText: string) {
     const v = viewRef.current;
     if (!v) return;
     const prev = v.state.doc.toString();
     const separator = prev && !prev.endsWith("\n") ? "\n" : "";
     v.dispatch({
-      changes: { from: v.state.doc.length, insert: separator + sql },
+      changes: { from: v.state.doc.length, insert: separator + sqlText },
     });
   }
 
   return (
-    <div className="flex flex-col rounded-lg border border-border-default bg-bg-elevated">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border-default p-2">
+    <section
+      aria-label={t("dbviewer.editor.title")}
+      className={`flex flex-col bg-bg-plate ${fillHeight ? "flex-1" : ""}`}
+    >
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border-grid bg-bg-plate px-3 py-2">
         {sidebarCollapsed && onToggleSidebar && (
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="hidden md:block p-1 rounded text-fg-muted hover:text-fg-primary hover:bg-bg-input transition-colors"
+            className="hidden md:grid h-7 w-7 place-items-center rounded-[2px] border border-transparent text-fg-secondary hover:border-border-grid hover:bg-bg-rail hover:text-fg-primary transition-[background-color,border-color,color] duration-100 cursor-pointer"
             title={t("dbviewer.sidebar.expand")}
+            aria-label={t("dbviewer.sidebar.expand")}
           >
-            <PanelLeftOpen size={16} />
+            <PanelLeftOpen size={15} aria-hidden="true" />
           </button>
         )}
-        <Button onClick={onClickRun} size="sm" disabled={isRunning}>
-          <Play size={14} />
-          {t("dbviewer.editor.run")}
+        <Button onClick={onClickRun} size="sm" variant="primary" disabled={isRunning}>
+          <Play size={13} aria-hidden="true" />
+          <span>{t("dbviewer.editor.run")}</span>
+          <kbd aria-hidden="true" className="keycap hidden sm:inline-flex">
+            ⌘↵
+          </kbd>
         </Button>
-        <Button onClick={onAbort} size="sm" variant="danger" disabled={!isRunning}>
-          <Square size={14} />
-          {t("dbviewer.editor.stop")}
-        </Button>
-        <Button onClick={onClickFormat} size="sm" variant="outline">
-          <FileText size={14} />
+        {isRunning && (
+          <Button onClick={onAbort} size="sm" variant="danger">
+            <Square size={13} aria-hidden="true" />
+            {t("dbviewer.editor.stop")}
+          </Button>
+        )}
+        <Button onClick={onClickFormat} size="sm" variant="ghost">
+          <FileText size={13} aria-hidden="true" />
           {t("dbviewer.editor.format")}
         </Button>
-        <Button onClick={onClickCompress} size="sm" variant="outline">
-          <Minimize2 size={14} />
-          {t("dbviewer.editor.compress")}
+        <Button onClick={onClickMinify} size="sm" variant="ghost">
+          <Minimize2 size={13} aria-hidden="true" />
+          {t("dbviewer.editor.minify")}
         </Button>
-        <Button onClick={onClickClear} size="sm" variant="outline">
-          <Trash2 size={14} />
+        <Button onClick={onClickClear} size="sm" variant="ghost">
+          <Trash2 size={13} aria-hidden="true" />
           {t("dbviewer.editor.clear")}
         </Button>
         <div className="ml-auto">
           <QueryHistory onPick={onPickHistory} />
         </div>
       </div>
-      <div ref={hostRef} className="min-h-[30vh] max-h-[40vh]" />
-    </div>
+      <div
+        ref={hostRef}
+        className={`buffer-well overflow-auto ${fillHeight ? "min-h-[20rem] flex-1" : "min-h-[11rem] max-h-[38vh]"}`}
+      />
+    </section>
   );
 }

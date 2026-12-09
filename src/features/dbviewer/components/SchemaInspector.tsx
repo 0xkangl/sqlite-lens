@@ -29,22 +29,26 @@ export function SchemaInspector({ item, onRunSelect }: Props) {
 
   if (item.kind === "trigger" || item.kind === "index") {
     return (
-      <div className="mt-2 rounded-md border border-border-default bg-bg-input p-3 text-xs">
-        <pre className="whitespace-pre-wrap break-words text-fg-secondary">
-          {item.sql ?? "\u2014"}
+      <div className="my-1.5 ml-2 rounded-[3px] border border-border-grid bg-bg-readout p-2.5 text-[0.75rem]">
+        <pre className="whitespace-pre-wrap break-words font-mono text-fg-secondary">
+          {item.sql ?? "—"}
         </pre>
       </div>
     );
   }
 
   if (!schema) {
-    return <div className="mt-2 text-xs text-fg-muted px-2">{t("dbviewer.schema.rowCountLoading")}</div>;
+    return (
+      <div className="my-1.5 ml-2 px-2 text-[0.75rem] text-fg-muted">
+        {t("dbviewer.schema.rowCountLoading")}
+      </div>
+    );
   }
 
   return (
-    <div className="mt-2 rounded-md border border-border-default bg-bg-input/40">
-      <div className="flex items-center justify-between px-3 pt-2">
-        <span className="text-xs text-fg-muted">
+    <div className="my-1.5 ml-2 rounded-[3px] border border-border-grid bg-bg-readout">
+      <div className="flex items-center justify-between border-b border-border-grid bg-bg-plate px-2.5 py-1.5">
+        <span className="font-mono text-[0.75rem] text-fg-muted">
           {rowCount === null
             ? t("dbviewer.schema.rowCountLoading")
             : t("dbviewer.schema.rowCount", { count: rowCount })}
@@ -55,41 +59,47 @@ export function SchemaInspector({ item, onRunSelect }: Props) {
             onClick={() =>
               onRunSelect(`SELECT * FROM "${item.name.replace(/"/g, '""')}" LIMIT 100;`)
             }
-            className="text-xs text-accent-cyan hover:underline"
+            className="font-mono text-[0.75rem] font-semibold text-signal-accent hover:underline cursor-pointer"
           >
-            SELECT *
+            {t("dbviewer.schema.preview")}
           </button>
         )}
       </div>
 
-      <div className="px-3 pb-3 pt-2 overflow-x-auto">
-        <table className="w-full text-xs">
+      <div className="px-2.5 py-2 overflow-x-auto">
+        <table className="w-full text-[0.75rem]">
           <thead>
-            <tr className="text-fg-muted">
-              <th className="text-left font-normal">{t("dbviewer.schema.name")}</th>
-              <th className="text-left font-normal">{t("dbviewer.schema.type")}</th>
-              <th className="text-left font-normal">{t("dbviewer.schema.nullable")}</th>
-              <th className="text-left font-normal">{t("dbviewer.schema.default")}</th>
-              <th className="text-left font-normal">{t("dbviewer.schema.pk")}</th>
+            <tr className="text-fg-muted border-b border-border-grid">
+              <th className="pb-1 pr-2 text-left font-medium">{t("dbviewer.schema.name")}</th>
+              <th className="pb-1 pr-2 text-left font-medium">{t("dbviewer.schema.type")}</th>
+              <th className="pb-1 pr-2 text-left font-medium">{t("dbviewer.schema.nullable")}</th>
+              <th className="pb-1 pr-2 text-left font-medium">{t("dbviewer.schema.default")}</th>
+              <th className="pb-1 text-left font-medium">{t("dbviewer.schema.pk")}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border-grid/60">
             {schema.columns.map((c) => (
               <tr key={c.name} className="text-fg-secondary">
-                <td className="pr-3 py-0.5 font-mono text-fg-primary">{c.name}</td>
-                <td className="pr-3 py-0.5">{c.type || "\u2014"}</td>
-                <td className="pr-3 py-0.5">{c.notnull ? "NO" : "YES"}</td>
-                <td className="pr-3 py-0.5 truncate max-w-[8rem]">{c.dflt_value ?? "\u2014"}</td>
-                <td className="pr-3 py-0.5">{c.pk > 0 ? "\u2713" : ""}</td>
+                <td className="pr-2 py-1 font-mono text-fg-primary">{c.name}</td>
+                <td className="pr-2 py-1 font-mono">{c.type || "—"}</td>
+                <td className="pr-2 py-1 font-mono">{c.notnull ? "NO" : "YES"}</td>
+                <td className="pr-2 py-1 font-mono truncate max-w-[6rem]">
+                  {c.dflt_value ?? "—"}
+                </td>
+                <td className="py-1 font-mono text-signal-accent font-semibold">
+                  {c.pk > 0 ? "PK" : ""}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
 
         {schema.foreignKeys.length > 0 && (
-          <div className="mt-3">
-            <p className="text-fg-muted text-xs mb-1">{t("dbviewer.schema.foreignKeys")}</p>
-            <ul className="text-xs text-fg-secondary space-y-0.5">
+          <div className="mt-2.5 border-t border-border-grid pt-2">
+            <p className="text-fg-muted text-[0.75rem] font-medium mb-1">
+              {t("dbviewer.schema.foreignKeys")}
+            </p>
+            <ul className="text-[0.75rem] text-fg-secondary space-y-0.5">
               {schema.foreignKeys.map((fk) => (
                 <li key={`${fk.id}-${fk.seq}`} className="font-mono">
                   {fk.from} &rarr; {fk.to_table}.{fk.to_column}
@@ -101,12 +111,14 @@ export function SchemaInspector({ item, onRunSelect }: Props) {
         )}
 
         {schema.indexes.length > 0 && (
-          <div className="mt-3">
-            <p className="text-fg-muted text-xs mb-1">{t("dbviewer.schema.indexes")}</p>
-            <ul className="text-xs text-fg-secondary space-y-0.5">
+          <div className="mt-2.5 border-t border-border-grid pt-2">
+            <p className="text-fg-muted text-[0.75rem] font-medium mb-1">
+              {t("dbviewer.schema.indexes")}
+            </p>
+            <ul className="text-[0.75rem] text-fg-secondary space-y-0.5">
               {schema.indexes.map((i) => (
                 <li key={i.name} className="font-mono">
-                  {i.unique ? "U " : "  "}
+                  {i.unique ? "UNIQUE " : ""}
                   {i.name} ({i.columns.join(", ")})
                 </li>
               ))}

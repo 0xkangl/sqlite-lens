@@ -1,7 +1,7 @@
 export const STORAGE_KEYS = {
-  dbviewerHistory: "okrun:dbviewer:history",
+  dbviewerHistory: "sqlv:history",
 } as const;
 
 export const COOKIE_KEYS = {
-  theme: "okrun:th",
+  theme: "sqlv:th",
 } as const;

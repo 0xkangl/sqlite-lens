@@ -11,40 +11,88 @@ import { SqlEditor } from "./components/SqlEditor";
 import { ResultTable } from "./components/ResultTable";
 import { StatusOverlay } from "./components/StatusOverlay";
 import { LongTextModal } from "./components/LongTextModal";
-import PrivacyBanner from "../../components/privacy-banner";
 import { Accordion } from "../../components/ui/accordion";
-import { CircleHelp } from "lucide-react";
 
 const DEFAULT_SIDEBAR_WIDTH = 256;
 const COLLAPSE_THRESHOLD = 80;
 
-function Description() {
-  const faqItems = ([1, 2, 3] as const).map((n) => ({
+function DescriptionSection() {
+  const useCases = ([1, 2, 3] as const).map((n) => ({
+    title: t(`dbviewer.descriptions.useCasesDesc${n}`),
+    body: t(`dbviewer.descriptions.useCasesP${n}`),
+  }));
+
+  const steps = ([1, 2, 3] as const).map((n) => ({
+    title: t(`dbviewer.descriptions.step${n}Title`),
+    text: t(`dbviewer.descriptions.step${n}Text`),
+  }));
+
+  const faqItems = ([1, 2, 3, 4, 5] as const).map((n) => ({
     title: t(`dbviewer.descriptions.faq${n}Q`),
     content: <p>{t(`dbviewer.descriptions.faq${n}A`)}</p>,
   }));
+
   return (
-    <section id="description" className="mt-8">
-      <div className="border-l-2 border-accent-cyan/40 pl-4 py-2.5 mb-4">
-        <p className="text-fg-secondary text-sm leading-relaxed">
+    <section
+      id="description"
+      className="deferred-section mt-8 border-t border-border-grid pt-6"
+    >
+      <div className="space-y-6">
+        <p className="border-l-2 border-signal-accent pl-3.5 text-[0.9375rem] leading-relaxed text-fg-secondary">
           {t("dbviewer.descriptions.aeoDefinition")}
         </p>
-      </div>
-      <div className="mb-4">
-          <h2 className="font-semibold text-fg-primary text-base">{t("dbviewer.descriptions.whatIsTitle")}</h2>
-        <div className="mt-1 space-y-1.5 text-fg-secondary text-sm leading-relaxed">
-          <p>{t("dbviewer.descriptions.whatIsP1")}</p>
-          <p>{t("dbviewer.descriptions.whatIsP2")}</p>
+
+        <div>
+          <h2 className="text-[1rem] font-semibold tracking-[-0.015em] text-fg-primary">
+            {t("dbviewer.descriptions.whatIsTitle")}
+          </h2>
+          <div className="mt-2 space-y-2 text-[0.9375rem] leading-relaxed text-fg-secondary">
+            <p>{t("dbviewer.descriptions.whatIsP1")}</p>
+            <p>{t("dbviewer.descriptions.whatIsP2")}</p>
+          </div>
         </div>
-      </div>
-      <div className="mt-8">
-        <div className="flex items-center gap-2 mb-4">
-          <CircleHelp size={16} className="text-accent-cyan shrink-0" aria-hidden="true" />
-          <h2 className="font-semibold text-fg-primary text-base text-pretty">
+
+        <div>
+          <h2 className="text-[1rem] font-semibold tracking-[-0.015em] text-fg-primary">
+            {t("dbviewer.descriptions.useCasesTitle")}
+          </h2>
+          <div className="mt-2 space-y-3 text-[0.9375rem] leading-relaxed text-fg-secondary">
+            {useCases.map((item, idx) => (
+              <div key={idx}>
+                <p className="font-medium text-fg-primary">{item.title}</p>
+                <p className="mt-0.5">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-[1rem] font-semibold tracking-[-0.015em] text-fg-primary">
+            {t("dbviewer.descriptions.stepsTitle")}
+          </h2>
+          <ol className="mt-2.5 space-y-2.5">
+            {steps.map((step, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border border-border-grid bg-bg-plate font-mono text-[0.8125rem] font-semibold text-fg-primary">
+                  {i + 1}
+                </span>
+                <div>
+                  <p className="text-[0.9375rem] font-medium text-fg-primary">{step.title}</p>
+                  <p className="mt-0.5 text-[0.9375rem] leading-relaxed text-fg-secondary">
+                    {step.text}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="pt-2">
+          <h2 className="mb-3 text-[1rem] font-semibold tracking-[-0.015em] text-fg-primary">
             {t("common.descriptions.faqTitle")}
           </h2>
+          <Accordion items={faqItems} />
         </div>
-        <Accordion items={faqItems} />
       </div>
     </section>
   );
@@ -101,7 +149,7 @@ export default function DbViewerPage() {
       document.addEventListener("mousemove", onMouseMove);
       document.addEventListener("mouseup", onMouseUp);
     },
-    [sidebarWidth]
+    [sidebarWidth],
   );
 
   async function handleFile(buffer: ArrayBuffer, name: string) {
@@ -142,22 +190,41 @@ export default function DbViewerPage() {
   }
 
   return (
-    <main className="container mx-auto px-4 pt-3 pb-6">
-      <PrivacyBanner variant="files" />
+    <div className="mx-auto max-w-7xl px-4 pt-4">
+      <header className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <h1 className="text-[1.375rem] font-semibold leading-tight tracking-[-0.025em] text-fg-primary">
+            {t("site.title")}
+          </h1>
+          <p className="text-[0.875rem] text-fg-secondary">{t("site.summary")}</p>
+        </div>
+        <p className="font-mono text-[0.8125rem] text-fg-muted">{t("site.trustSpec")}</p>
+      </header>
 
-      {(db.status === "ready" || hasError) && (
+      {(db.status === "idle" || db.status === "ready" || hasError) && (
         <FileUpload onFile={handleFile} disabled={isInitializing} />
       )}
 
-      {isInitializing && <StatusOverlay variant="initializing" />}
+      {isInitializing && (
+        <div className="machined-frame">
+          <StatusOverlay variant="initializing" />
+        </div>
+      )}
 
       {hasError && db.lastError && <StatusOverlay variant="error" errorMessage={db.lastError} />}
 
       {(isOpen || isRunning) && db.dbInfo && (
-        <>
-          <DatabaseInfoBar info={db.dbInfo} onClose={() => void handleClose()} />
+        <div className="machined-frame">
+          <DatabaseInfoBar
+            info={db.dbInfo}
+            schema={db.schema}
+            onClose={() => void handleClose()}
+          />
 
-          <div ref={containerRef} className="mt-4 flex flex-col md:flex-row gap-4 md:gap-0">
+          <div
+            ref={containerRef}
+            className="flex flex-col gap-px bg-border-grid md:flex-row"
+          >
             <TableSidebar
               items={db.schema}
               onRunSelect={handleRunSelect}
@@ -169,13 +236,13 @@ export default function DbViewerPage() {
               // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- resize handle (mouse only)
               <div
                 onMouseDown={handleResizeStart}
-                className="hidden md:flex w-2 shrink-0 cursor-col-resize items-center justify-center hover:bg-accent-cyan/20 transition-colors rounded-sm"
+                className="hidden md:flex w-1.5 shrink-0 cursor-col-resize items-center justify-center bg-bg-plate hover:bg-signal-accent-dim transition-[background-color] duration-100"
               >
-                <div className="h-8 w-0.5 rounded-full bg-border-default" />
+                <div className="h-8 w-0.5 rounded-full bg-border-control" />
               </div>
             )}
 
-            <div className="flex-1 min-w-0 flex flex-col gap-4">
+            <div className="flex-1 min-w-0 flex flex-col gap-px bg-border-grid">
               <SqlEditor
                 schema={db.schema}
                 isRunning={isRunning}
@@ -183,6 +250,7 @@ export default function DbViewerPage() {
                 onAbort={() => void handleAbort()}
                 sidebarCollapsed={sidebarCollapsed}
                 onToggleSidebar={toggleSidebar}
+                fillHeight={!isRunning && !execResult}
               />
 
               {isRunning && (
@@ -198,7 +266,7 @@ export default function DbViewerPage() {
               )}
             </div>
           </div>
-        </>
+        </div>
       )}
 
       <LongTextModal
@@ -206,7 +274,7 @@ export default function DbViewerPage() {
         open={longText !== null}
         onClose={() => setLongText(null)}
       />
-      <Description />
-    </main>
+      <DescriptionSection />
+    </div>
   );
 }
