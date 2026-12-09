@@ -18,6 +18,19 @@ const PAGES: StaticPageEntry[] = [
   { path: "/404", route: "not-found", outputFile: "404.html" },
 ];
 
+// 404 页面不进入 sitemap，也不会被推送给搜索引擎。
+async function writeSearchFiles(outDir: string) {
+  const urls = PAGES.filter((page) => page.route !== "not-found").map(
+    (page) => `${SITE_URL}${page.path}`,
+  );
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((url) => `  <url><loc>${escapeHtmlAttr(url)}</loc></url>`)
+    .join("\n")}\n</urlset>\n`;
+  const robots = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+  await writeFile(join(outDir, "sitemap.xml"), sitemap, "utf8");
+  await writeFile(join(outDir, "robots.txt"), robots, "utf8");
+}
+
 function escapeHtmlAttr(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -71,4 +84,6 @@ export async function generate(outDir: string) {
 
     await writeFile(join(outDir, page.outputFile), html, "utf8");
   }
+
+  await writeSearchFiles(outDir);
 }

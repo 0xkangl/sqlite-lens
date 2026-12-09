@@ -267,3 +267,38 @@ test("the production build prerenders legal and 404 static pages with matching t
     "404 page must include the same theme bootstrap script as index.html",
   );
 });
+
+const siteOrigin = "https://sqlite.omnikit.run";
+const indexNowKey = "3f4542551ae648ed67f615542a2b27b3";
+
+test("sitemap.xml 恰好包含首页、隐私与条款三条 loc", async () => {
+  const xml = await readFile(new URL("sitemap.xml", dist), "utf8");
+  const locs = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(m => m[1]);
+  assert.deepEqual(locs.sort(), [`${siteOrigin}/`, `${siteOrigin}/privacy`, `${siteOrigin}/terms`].sort());
+  assert.ok(!xml.includes("404"), "sitemap 不得包含 404");
+});
+
+test("robots.txt 允许抓取并声明 sitemap", async () => {
+  const robots = await readFile(new URL("robots.txt", dist), "utf8");
+  assert.match(robots, /User-agent: \*/);
+  assert.match(robots, /Allow: \//);
+  assert.ok(robots.includes(`Sitemap: ${siteOrigin}/sitemap.xml`));
+});
+
+test("IndexNow key 文件内容等于 key", async () => {
+  const content = await readFile(new URL(`${indexNowKey}.txt`, dist), "utf8");
+  assert.equal(content.trim(), indexNowKey);
+});
+
+test("wrangler.jsonc 使用 Workers 静态资源配置", async () => {
+  const raw = await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+  const stripped = raw
+    .replace(/"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, s => (s.startsWith('"') ? s : ""))
+    .replace(/,(\s*[}\]])/g, "$1");
+  const config = JSON.parse(stripped);
+  assert.equal(config.name, "sqlite-lens");
+  assert.equal(config.assets?.directory, "./dist");
+  assert.equal(config.assets?.not_found_handling, "404-page");
+  assert.equal(config.assets?.html_handling, "drop-trailing-slash");
+  assert.ok(!("pages_build_output_dir" in config), "不得包含 pages_build_output_dir");
+});

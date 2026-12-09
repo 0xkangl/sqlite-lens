@@ -4,7 +4,7 @@ Keep code, contracts and conventions in this single-repository project.
 
 ## Web application
 
-React、TypeScript、Vite 和 pnpm。GitHub Actions 将 `dist/` 发布到 Cloudflare Pages，参见[部署指南](./docs/deployment.md)。
+React、TypeScript、Vite 和 pnpm。GitHub Actions 将 `dist/` 发布到 Cloudflare Workers（静态资源），参见[部署指南](./docs/deployment.md)。
 
 ## Development Workflow
 

@@ -13,7 +13,7 @@
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc6 --noEmit",
-    "test": "vitest run"
+    "test": "vitest run && node --test tests/indexnow.test.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

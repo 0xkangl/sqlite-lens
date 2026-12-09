@@ -15,6 +15,6 @@ make install
 make dev
 ```
 
-打开 Vite 输出的本地地址。运行 `make check` 执行类型检查、单元测试、生产构建（含静态预渲染）和产物检查。运行 `make preview` 预览生成的 `dist/`。
+打开 Vite 输出的本地地址。运行 `make check` 执行类型检查、单元测试、生产构建（含静态预渲染、`sitemap.xml` 与 `robots.txt`）和产物检查。运行 `make preview` 预览生成的 `dist/`。发布到 Cloudflare Workers 后，运行 `make index-dry` 预览、`make index` 向 IndexNow 提交线上 sitemap 中的 URL。
 
-[Cloudflare Pages 部署与回滚](./docs/deployment.md) · [项目约定](./AGENTS.md)
+[Cloudflare Workers 部署、索引与回滚](./docs/deployment.md) · [项目约定](./AGENTS.md)

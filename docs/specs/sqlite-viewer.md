@@ -21,6 +21,6 @@
 
 ## 构建与部署
 
-沿用 React、TypeScript、Vite 和 pnpm。生产构建生成预渲染的静态页面（`dist/index.html`、`dist/privacy.html`、`dist/terms.html`、`dist/404.html`）以及同源 WASM、Worker、示例库、`favicon.svg` 与 `og-image.svg`。GitHub Actions 在拉取请求和 `main` 上验证同一构建流程，`main` 的验证产物由 Wrangler 上传到独立的 Cloudflare Pages 项目。
+沿用 React、TypeScript、Vite 和 pnpm。生产构建生成预渲染的静态页面（`dist/index.html`、`dist/privacy.html`、`dist/terms.html`、`dist/404.html`）以及同源 WASM、Worker、示例库、`favicon.svg` 与 `og-image.svg`。GitHub Actions 在拉取请求和 `main` 上验证同一构建流程，`main` 的验证产物由 Wrangler 作为静态资源发布到 Cloudflare Worker `sqlite-lens`。构建同时生成 `sitemap.xml`（`/`、`/privacy`、`/terms`）与 `robots.txt`，`make index` 向 IndexNow 提交线上 sitemap 的 URL。
 
 验收覆盖：明暗主题与零闪烁、CSP 哈希匹配、独立存储键、从首页打开示例和本地数据库、查询与导出、`/privacy` 与 `/terms` 页面访问，以及 `make check` 全部单测和产物检查通过。

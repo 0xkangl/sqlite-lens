@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev preview typecheck test build check deploy
+.PHONY: help install dev preview typecheck test build check deploy index index-dry
 
 help: ## 列出可用命令
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -26,7 +26,13 @@ build: ## 生成 dist 静态文件
 check: typecheck test build ## 验证类型、测试和生产产物
 	node --test tests/build-artifacts.mjs
 
-deploy: ## 发布已验证的 dist 到 Cloudflare Pages 生产环境
-	@: "$${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID}" "$${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN}" "$${CLOUDFLARE_PAGES_PROJECT:?Missing CLOUDFLARE_PAGES_PROJECT}"
+deploy: ## 发布已验证的 dist 到 Cloudflare Workers 生产环境
+	@: "$${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID}" "$${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN}"
 	node --test tests/build-artifacts.mjs
-	pnpm dlx wrangler@4.136.3 pages deploy dist --project-name="$$CLOUDFLARE_PAGES_PROJECT" --branch=main
+	pnpm dlx wrangler@4.171.0 deploy
+
+index: ## 从线上 sitemap 读取 URL 并提交 IndexNow
+	node scripts/submit-indexnow.mjs
+
+index-dry: ## 从线上 sitemap 生成 IndexNow 报告，不发送
+	node scripts/submit-indexnow.mjs --dry-run
