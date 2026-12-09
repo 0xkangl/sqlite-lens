@@ -62,6 +62,8 @@ export function navigate(to: string) {
   emit();
 }
 
-export function usePathname(ssrPath = "/"): string {
-  return useSyncExternalStore(subscribe, getSnapshot, () => normalizePath(ssrPath));
+export function usePathname(ssrPath?: string): string {
+  // 客户端水合时 React 使用 getServerSnapshot，必须与预渲染路径一致，否则触发 #418
+  const getServerSnapshot = () => (ssrPath === undefined ? getSnapshot() : normalizePath(ssrPath));
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
