@@ -16,7 +16,7 @@
   - `/privacy`：隐私政策（含浏览器存储透明矩阵）
   - `/terms`：服务条款
   - `/404.html`：未匹配路径兜底页
-- 全站底部展示统一 Footer，包含版权署名（`OmniKit`）、`/terms`、`/privacy` 与联系邮箱 `contact@omnikit.run`。
+- 全站底部展示统一 Footer，包含版权署名（`OmniKit`，链接到 `https://omnikit.run`）、`/terms`、`/privacy` 与联系邮箱 `contact@omnikit.run`。
 - 文案集中存放在 `src/i18n/en.json`，由 `src/i18n/index.ts` 提供类型安全的取值函数，不引入国际化运行时。
 
 ## 构建与部署

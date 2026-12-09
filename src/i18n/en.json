@@ -14,7 +14,7 @@
       "switchToDark": "Switch to dark mode"
     },
     "footer": {
-      "copyright": "{year} OmniKit. All rights reserved.",
+      "copyright": "{year} {owner}. All rights reserved.",
       "legalLabel": "Legal and contact",
       "terms": "Terms",
       "privacy": "Privacy"

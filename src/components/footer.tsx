@@ -1,5 +1,5 @@
-import { t } from "../i18n";
-import { CONTACT_EMAIL } from "../libs/site";
+import { t, tRich } from "../i18n";
+import { CONTACT_EMAIL, COPYRIGHT_OWNER, COPYRIGHT_OWNER_URL } from "../libs/site";
 import { AppLink } from "./link";
 
 export function Footer() {
@@ -8,7 +8,20 @@ export function Footer() {
   return (
     <footer className="border-t border-border-grid bg-bg-plate">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-3 text-[0.8125rem] text-fg-muted sm:flex-row">
-        <p>© {t("site.footer.copyright", { year })}</p>
+        <p>
+          ©{" "}
+          {tRich("site.footer.copyright", {
+            year,
+            owner: (
+              <AppLink
+                href={COPYRIGHT_OWNER_URL}
+                className="transition-[color] duration-100 hover:text-signal-accent"
+              >
+                {COPYRIGHT_OWNER}
+              </AppLink>
+            ),
+          })}
+        </p>
         <nav aria-label={t("site.footer.legalLabel")} className="flex flex-wrap items-center gap-4">
           <AppLink
             href="/terms"
