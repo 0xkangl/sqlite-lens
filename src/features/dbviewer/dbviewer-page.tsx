@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import { useTranslations } from "use-intl";
+import { t } from "../../i18n";
 import { showToast } from "../../libs/toast";
 import { useDatabase } from "../../libs/dbviewer/engine";
 import type { ExecResult, RowsPayload } from "../../libs/dbviewer/types";
@@ -19,32 +19,29 @@ const DEFAULT_SIDEBAR_WIDTH = 256;
 const COLLAPSE_THRESHOLD = 80;
 
 function Description() {
-  const t = useTranslations("dbviewer");
-  const tc = useTranslations("common");
-
-  const faqItems = [1, 2, 3].map((i) => ({
-    title: t(`descriptions.faq${i}Q`),
-    content: <p>{t(`descriptions.faq${i}A`)}</p>,
+  const faqItems = ([1, 2, 3] as const).map((n) => ({
+    title: t(`dbviewer.descriptions.faq${n}Q`),
+    content: <p>{t(`dbviewer.descriptions.faq${n}A`)}</p>,
   }));
   return (
     <section id="description" className="mt-8">
       <div className="border-l-2 border-accent-cyan/40 pl-4 py-2.5 mb-4">
         <p className="text-fg-secondary text-sm leading-relaxed">
-          {t("descriptions.aeoDefinition")}
+          {t("dbviewer.descriptions.aeoDefinition")}
         </p>
       </div>
       <div className="mb-4">
-        <h2 className="font-semibold text-fg-primary text-base">{t("descriptions.whatIsTitle")}</h2>
+          <h2 className="font-semibold text-fg-primary text-base">{t("dbviewer.descriptions.whatIsTitle")}</h2>
         <div className="mt-1 space-y-1.5 text-fg-secondary text-sm leading-relaxed">
-          <p>{t("descriptions.whatIsP1")}</p>
-          <p>{t("descriptions.whatIsP2")}</p>
+          <p>{t("dbviewer.descriptions.whatIsP1")}</p>
+          <p>{t("dbviewer.descriptions.whatIsP2")}</p>
         </div>
       </div>
       <div className="mt-8">
         <div className="flex items-center gap-2 mb-4">
           <CircleHelp size={16} className="text-accent-cyan shrink-0" aria-hidden="true" />
           <h2 className="font-semibold text-fg-primary text-base text-pretty">
-            {tc("descriptions.faqTitle")}
+            {t("common.descriptions.faqTitle")}
           </h2>
         </div>
         <Accordion items={faqItems} />
@@ -54,8 +51,6 @@ function Description() {
 }
 
 export default function DbViewerPage() {
-  const tc = useTranslations("common");
-  const t = useTranslations("dbviewer");
   const db = useDatabase();
 
   const [execResult, setExecResult] = useState<ExecResult | null>(null);
@@ -114,7 +109,7 @@ export default function DbViewerPage() {
       await db.open(buffer, name);
       setExecResult(null);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : tc("genericError"), "danger", 4000);
+      showToast(e instanceof Error ? e.message : t("common.genericError"), "danger", 4000);
     }
   }
 
@@ -123,7 +118,7 @@ export default function DbViewerPage() {
       const result = await db.exec(sql, PAGE_SIZE);
       setExecResult(result);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : tc("genericError"), "danger", 4000);
+      showToast(e instanceof Error ? e.message : t("common.genericError"), "danger", 4000);
     }
   }
 
@@ -134,7 +129,7 @@ export default function DbViewerPage() {
   async function handleAbort() {
     await db.abort();
     setExecResult(null);
-    showToast(t("result.aborted"), "info", 2000);
+    showToast(t("dbviewer.result.aborted"), "info", 2000);
   }
 
   async function handleClose() {

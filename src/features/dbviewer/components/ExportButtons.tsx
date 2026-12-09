@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import { Download } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import type { CellValue, ColumnMeta } from "../../../libs/dbviewer/types";
@@ -23,7 +23,6 @@ function downloadBlob(content: string, filename: string, mime: string) {
 }
 
 export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsProps) {
-  const t = useTranslations("dbviewer");
   const [confirming, setConfirming] = useState(false);
 
   function doExport(format: "csv" | "json") {
@@ -41,7 +40,7 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
       <div className="flex items-center gap-2 text-xs text-fg-secondary">
         <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>
           <Download size={12} />
-          {t("result.exportCsv")}
+          {t("dbviewer.result.exportCsv")}
         </Button>
       </div>
     );
@@ -50,9 +49,9 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
   if (!done && confirming) {
     return (
       <div className="flex items-center gap-2 text-xs text-fg-secondary rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2">
-        <span>{t("result.exportConfirm", { loaded: rows.length })}</span>
+        <span>{t("dbviewer.result.exportConfirm", { loaded: rows.length })}</span>
         <Button size="sm" variant="outline" onClick={() => doExport("csv")}>
-          {t("result.exportLoaded")}
+          {t("dbviewer.result.exportLoaded")}
         </Button>
         <Button
           size="sm"
@@ -62,7 +61,7 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
             onLoadAll();
           }}
         >
-          {t("result.exportLoadAll")}
+          {t("dbviewer.result.exportLoadAll")}
         </Button>
       </div>
     );
@@ -72,11 +71,11 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
     <div className="flex items-center gap-2">
       <Button size="sm" variant="outline" onClick={() => doExport("csv")}>
         <Download size={12} />
-        {t("result.exportCsv")}
+        {t("dbviewer.result.exportCsv")}
       </Button>
       <Button size="sm" variant="outline" onClick={() => doExport("json")}>
         <Download size={12} />
-        {t("result.exportJson")}
+        {t("dbviewer.result.exportJson")}
       </Button>
     </div>
   );

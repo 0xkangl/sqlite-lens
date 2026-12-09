@@ -1,4 +1,4 @@
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import type { CellValue } from "../../../libs/dbviewer/types";
 import { LONG_TEXT_CHARS } from "../../../libs/dbviewer/constants";
 
@@ -26,7 +26,6 @@ function tryCollapseJson(s: string): string | null {
 }
 
 export function ResultCell({ value, onExpandLong }: ResultCellProps) {
-  const t = useTranslations("dbviewer");
 
   if (value === null) {
     return <span className="italic text-fg-muted text-xs">NULL</span>;
@@ -63,13 +62,13 @@ export function ResultCell({ value, onExpandLong }: ResultCellProps) {
         }}
         className="inline-flex items-center rounded-md bg-accent-cyan/10 px-2 py-0.5 text-xs font-mono text-accent-cyan hover:bg-accent-cyan/20 transition-colors cursor-pointer"
       >
-        {t("cell.blob", { bytes: value.byteLength })}
+        {t("dbviewer.cell.blob", { bytes: value.byteLength })}
       </button>
     );
   }
 
   if (value === "") {
-    return <span className="italic text-fg-muted text-xs">{t("cell.empty")}</span>;
+    return <span className="italic text-fg-muted text-xs">{t("dbviewer.cell.empty")}</span>;
   }
 
   if (value.length > LONG_TEXT_CHARS) {
@@ -79,7 +78,7 @@ export function ResultCell({ value, onExpandLong }: ResultCellProps) {
         type="button"
         onClick={() => onExpandLong?.(value)}
         className="text-left text-fg-primary hover:text-accent-cyan transition-colors cursor-pointer"
-        title={t("cell.expandLong")}
+        title={t("dbviewer.cell.expandLong")}
       >
         <span className="font-mono text-xs break-all">{truncated}</span>
       </button>

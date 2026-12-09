@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, ReactNode } from "react";
 import { X } from "lucide-react";
-import { useTranslations } from "use-intl";
+import { t } from "../../i18n";
 
 type ToastType = "success" | "danger" | "info" | "warning";
 
@@ -31,7 +31,6 @@ const typeBorderColors: Record<ToastType, string> = {
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const tc = useTranslations("common");
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const addToast = (message: string, type: ToastType, timeout = 3000, group?: string) => {
@@ -66,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               onClick={() => removeToast(toast.id)}
               className="text-fg-muted hover:text-fg-primary transition-colors"
-              aria-label={tc("close")}
+              aria-label={t("common.close")}
             >
               <X size={14} />
             </button>

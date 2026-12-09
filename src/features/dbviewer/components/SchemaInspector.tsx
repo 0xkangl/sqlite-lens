@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import type { SchemaItem, TableSchema } from "../../../libs/dbviewer/types";
 import { getEngine } from "../../../libs/dbviewer/engine";
 
@@ -9,7 +9,6 @@ interface Props {
 }
 
 export function SchemaInspector({ item, onRunSelect }: Props) {
-  const t = useTranslations("dbviewer");
   const [schema, setSchema] = useState<TableSchema | null>(null);
   const [rowCount, setRowCount] = useState<string | null>(null);
 
@@ -39,7 +38,7 @@ export function SchemaInspector({ item, onRunSelect }: Props) {
   }
 
   if (!schema) {
-    return <div className="mt-2 text-xs text-fg-muted px-2">{t("schema.rowCountLoading")}</div>;
+    return <div className="mt-2 text-xs text-fg-muted px-2">{t("dbviewer.schema.rowCountLoading")}</div>;
   }
 
   return (
@@ -47,8 +46,8 @@ export function SchemaInspector({ item, onRunSelect }: Props) {
       <div className="flex items-center justify-between px-3 pt-2">
         <span className="text-xs text-fg-muted">
           {rowCount === null
-            ? t("schema.rowCountLoading")
-            : t("schema.rowCount", { count: rowCount })}
+            ? t("dbviewer.schema.rowCountLoading")
+            : t("dbviewer.schema.rowCount", { count: rowCount })}
         </span>
         {onRunSelect && (
           <button
@@ -67,11 +66,11 @@ export function SchemaInspector({ item, onRunSelect }: Props) {
         <table className="w-full text-xs">
           <thead>
             <tr className="text-fg-muted">
-              <th className="text-left font-normal">{t("schema.name")}</th>
-              <th className="text-left font-normal">{t("schema.type")}</th>
-              <th className="text-left font-normal">{t("schema.nullable")}</th>
-              <th className="text-left font-normal">{t("schema.default")}</th>
-              <th className="text-left font-normal">{t("schema.pk")}</th>
+              <th className="text-left font-normal">{t("dbviewer.schema.name")}</th>
+              <th className="text-left font-normal">{t("dbviewer.schema.type")}</th>
+              <th className="text-left font-normal">{t("dbviewer.schema.nullable")}</th>
+              <th className="text-left font-normal">{t("dbviewer.schema.default")}</th>
+              <th className="text-left font-normal">{t("dbviewer.schema.pk")}</th>
             </tr>
           </thead>
           <tbody>
@@ -89,7 +88,7 @@ export function SchemaInspector({ item, onRunSelect }: Props) {
 
         {schema.foreignKeys.length > 0 && (
           <div className="mt-3">
-            <p className="text-fg-muted text-xs mb-1">{t("schema.foreignKeys")}</p>
+            <p className="text-fg-muted text-xs mb-1">{t("dbviewer.schema.foreignKeys")}</p>
             <ul className="text-xs text-fg-secondary space-y-0.5">
               {schema.foreignKeys.map((fk) => (
                 <li key={`${fk.id}-${fk.seq}`} className="font-mono">
@@ -103,7 +102,7 @@ export function SchemaInspector({ item, onRunSelect }: Props) {
 
         {schema.indexes.length > 0 && (
           <div className="mt-3">
-            <p className="text-fg-muted text-xs mb-1">{t("schema.indexes")}</p>
+            <p className="text-fg-muted text-xs mb-1">{t("dbviewer.schema.indexes")}</p>
             <ul className="text-xs text-fg-secondary space-y-0.5">
               {schema.indexes.map((i) => (
                 <li key={i.name} className="font-mono">

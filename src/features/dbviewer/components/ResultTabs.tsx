@@ -1,4 +1,4 @@
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import { Badge } from "../../../components/ui/badge";
 import type { ExecResult } from "../../../libs/dbviewer/types";
 
@@ -25,7 +25,6 @@ interface ResultTabsProps {
 }
 
 export function ResultTabs({ result, activeIndex, onSelect }: ResultTabsProps) {
-  const t = useTranslations("dbviewer");
   const tabs = tabsFromResult(result);
 
   if (tabs.length <= 1) return null;
@@ -53,7 +52,7 @@ export function ResultTabs({ result, activeIndex, onSelect }: ResultTabsProps) {
                 : "border-transparent text-fg-muted hover:text-fg-secondary"
             }`}
           >
-            <span>{t("result.tabName", { n: tab.index + 1 })}</span>
+            <span>{t("dbviewer.result.tabName", { n: tab.index + 1 })}</span>
             {isBad && (
               <Badge className="!bg-danger/10 !text-danger !text-[10px] !px-1 !py-0">!</Badge>
             )}

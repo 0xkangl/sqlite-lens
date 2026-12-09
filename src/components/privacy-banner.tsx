@@ -1,4 +1,4 @@
-import { useTranslations } from "use-intl";
+import { t } from "../i18n";
 import { Lock } from "lucide-react";
 
 interface PrivacyBannerProps {
@@ -6,8 +6,8 @@ interface PrivacyBannerProps {
 }
 
 export default function PrivacyBanner({ variant = "text" }: PrivacyBannerProps) {
-  const tc = useTranslations("common");
-  const text = variant === "files" ? tc("alert.filesNotTransferred") : tc("alert.notTransferred");
+  const text =
+    variant === "files" ? t("common.alert.filesNotTransferred") : t("common.alert.notTransferred");
 
   return (
     <div className="flex items-start gap-2 border-l-2 border-accent-cyan/50 pl-3 py-0.5 my-3">

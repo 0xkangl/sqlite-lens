@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clipboard, ClipboardCheck } from "lucide-react";
-import { useTranslations } from "use-intl";
+import { t } from "../../i18n";
 import { showToast } from "../../libs/toast";
 import { Button } from "./button";
 
@@ -24,7 +24,6 @@ export function CopyButton({
   label,
 }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
-  const tc = useTranslations("common");
   const content = getContent();
 
   if (!alwaysShow && !content) return null;
@@ -69,7 +68,7 @@ export function CopyButton({
       disabled={disabled}
       className={`text-fg-muted hover:text-accent-cyan transition-colors duration-200 ${disabled ? "opacity-30 cursor-not-allowed" : ""} ${className}`}
       title="Copy"
-      aria-label={tc("copy")}
+      aria-label={t("common.copy")}
     >
       {icon}
     </button>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import type { CellValue, RowsPayload, ExecResult } from "../../../libs/dbviewer/types";
@@ -53,7 +53,6 @@ interface ResultTableProps {
 }
 
 export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTableProps) {
-  const t = useTranslations("dbviewer");
   const tabs = tabsFromResult(execResult);
   const [activeTab, setActiveTab] = useState(tabs.length > 0 ? tabs[0].index : 0);
 
@@ -167,7 +166,7 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
         {tabs.length > 1 && (
           <ResultTabs result={execResult} activeIndex={activeTab} onSelect={setActiveTab} />
         )}
-        <p className="py-8 text-center text-fg-muted text-sm">{t("result.empty")}</p>
+        <p className="py-8 text-center text-fg-muted text-sm">{t("dbviewer.result.empty")}</p>
       </div>
     );
   }
@@ -244,12 +243,12 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
 
       <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-fg-secondary">
         <span>
-          {t("result.rowsRange", {
+          {t("dbviewer.result.rowsRange", {
             from: 1,
             to: rows.length,
           })}
         </span>
-        <span>{t("result.elapsed", { ms: elapsed })}</span>
+        <span>{t("dbviewer.result.elapsed", { ms: elapsed })}</span>
 
         {!done && (
           <>
@@ -259,7 +258,7 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
               onClick={() => void handleLoadMore()}
               disabled={loadingMore}
             >
-              {t("result.loadMore")}
+              {t("dbviewer.result.loadMore")}
             </Button>
             <Button
               size="sm"
@@ -267,12 +266,12 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
               onClick={() => void handleLoadAll()}
               disabled={loadingMore}
             >
-              {t("result.loadAll")}
+              {t("dbviewer.result.loadAll")}
             </Button>
           </>
         )}
 
-        {ceilingHit && <span className="text-amber-500 text-xs">{t("result.loadCeilingHit")}</span>}
+        {ceilingHit && <span className="text-amber-500 text-xs">{t("dbviewer.result.loadCeilingHit")}</span>}
 
         <div className="ml-auto">
           <ExportButtons

@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import { Database, Upload } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import { showToast } from "../../../libs/toast";
@@ -13,14 +13,13 @@ interface FileUploadProps {
 const ACCEPT = ".db,.sqlite,.sqlite3";
 
 export function FileUpload({ onFile, disabled }: FileUploadProps) {
-  const t = useTranslations("dbviewer");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [drag, setDrag] = useState<"idle" | "over" | "invalid">("idle");
   const dragCounter = useRef(0);
 
   function readFile(file: File) {
     if (file.size > MAX_DB_BYTES) {
-      showToast(t("upload.tooLarge"), "danger", 3000);
+      showToast(t("dbviewer.upload.tooLarge"), "danger", 3000);
       return;
     }
     const reader = new FileReader();
@@ -29,7 +28,7 @@ export function FileUpload({ onFile, disabled }: FileUploadProps) {
       if (buf instanceof ArrayBuffer) onFile(buf, file.name);
     };
     reader.onerror = () =>
-      showToast(reader.error?.message || t("upload.engineFailed"), "danger", 3000);
+      showToast(reader.error?.message || t("dbviewer.upload.engineFailed"), "danger", 3000);
     reader.readAsArrayBuffer(file);
   }
 
@@ -66,7 +65,7 @@ export function FileUpload({ onFile, disabled }: FileUploadProps) {
     const f = e.dataTransfer.files?.[0];
     if (!f) return;
     if (!isAcceptable(f)) {
-      showToast(t("upload.unsupported"), "danger", 2500);
+      showToast(t("dbviewer.upload.unsupported"), "danger", 2500);
       return;
     }
     readFile(f);
@@ -79,7 +78,7 @@ export function FileUpload({ onFile, disabled }: FileUploadProps) {
       const buf = await res.arrayBuffer();
       onFile(buf, "sample.db");
     } catch {
-      showToast(t("upload.engineFailed"), "danger", 3000);
+      showToast(t("dbviewer.upload.engineFailed"), "danger", 3000);
     }
   }
 
@@ -110,9 +109,9 @@ export function FileUpload({ onFile, disabled }: FileUploadProps) {
       </div>
       <div>
         <p className="text-fg-primary font-medium">
-          {drag === "over" ? t("upload.releaseToLoad") : t("upload.drop")}
+          {drag === "over" ? t("dbviewer.upload.releaseToLoad") : t("dbviewer.upload.drop")}
         </p>
-        <p className="text-fg-secondary text-sm mt-1">{t("upload.click")}</p>
+        <p className="text-fg-secondary text-sm mt-1">{t("dbviewer.upload.click")}</p>
       </div>
       <div className="flex items-center gap-2 mt-2">
         <Button
@@ -124,10 +123,10 @@ export function FileUpload({ onFile, disabled }: FileUploadProps) {
           }}
           disabled={disabled}
         >
-          {t("upload.tryDemo")}
+          {t("dbviewer.upload.tryDemo")}
         </Button>
       </div>
-      <p className="text-fg-muted text-xs mt-2">{t("upload.privacy")}</p>
+      <p className="text-fg-muted text-xs mt-2">{t("dbviewer.upload.privacy")}</p>
       <input ref={inputRef} type="file" accept={ACCEPT} className="hidden" onChange={onChange} />
     </div>
   );

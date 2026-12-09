@@ -1,4 +1,4 @@
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import { X } from "lucide-react";
 import type { DbInfo } from "../../../libs/dbviewer/types";
 
@@ -19,7 +19,6 @@ interface Props {
 }
 
 export function DatabaseInfoBar({ info, onClose }: Props) {
-  const t = useTranslations("dbviewer");
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border-default bg-bg-elevated px-4 py-2">
       <span className="font-medium text-fg-primary">{info.name}</span>
@@ -28,10 +27,10 @@ export function DatabaseInfoBar({ info, onClose }: Props) {
         type="button"
         onClick={onClose}
         className="ml-auto inline-flex items-center gap-1 rounded-lg border border-border-default px-3 py-1 text-sm text-fg-secondary hover:border-danger hover:text-danger transition-colors"
-        aria-label={t("info.close")}
+        aria-label={t("dbviewer.info.close")}
       >
         <X size={14} />
-        {t("info.close")}
+        {t("dbviewer.info.close")}
       </button>
     </div>
   );

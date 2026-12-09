@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import { Play, Square, FileText, Minimize2, Trash2, PanelLeftOpen } from "lucide-react";
 import {
   EditorView,
@@ -46,7 +46,6 @@ export function SqlEditor({
   sidebarCollapsed,
   onToggleSidebar,
 }: Props) {
-  const t = useTranslations("dbviewer");
   const { theme } = useTheme();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -197,30 +196,30 @@ export function SqlEditor({
             type="button"
             onClick={onToggleSidebar}
             className="hidden md:block p-1 rounded text-fg-muted hover:text-fg-primary hover:bg-bg-input transition-colors"
-            title={t("sidebar.expand")}
+            title={t("dbviewer.sidebar.expand")}
           >
             <PanelLeftOpen size={16} />
           </button>
         )}
         <Button onClick={onClickRun} size="sm" disabled={isRunning}>
           <Play size={14} />
-          {t("editor.run")}
+          {t("dbviewer.editor.run")}
         </Button>
         <Button onClick={onAbort} size="sm" variant="danger" disabled={!isRunning}>
           <Square size={14} />
-          {t("editor.stop")}
+          {t("dbviewer.editor.stop")}
         </Button>
         <Button onClick={onClickFormat} size="sm" variant="outline">
           <FileText size={14} />
-          {t("editor.format")}
+          {t("dbviewer.editor.format")}
         </Button>
         <Button onClick={onClickCompress} size="sm" variant="outline">
           <Minimize2 size={14} />
-          {t("editor.compress")}
+          {t("dbviewer.editor.compress")}
         </Button>
         <Button onClick={onClickClear} size="sm" variant="outline">
           <Trash2 size={14} />
-          {t("editor.clear")}
+          {t("dbviewer.editor.clear")}
         </Button>
         <div className="ml-auto">
           <QueryHistory onPick={onPickHistory} />

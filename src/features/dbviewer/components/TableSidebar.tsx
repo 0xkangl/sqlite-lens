@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslations } from "use-intl";
+import { t } from "../../../i18n";
 import { ChevronDown, ChevronRight, ChevronUp, PanelLeftClose } from "lucide-react";
 import type { SchemaItem, SchemaItemKind } from "../../../libs/dbviewer/types";
 import { SchemaInspector } from "./SchemaInspector";
@@ -21,7 +21,6 @@ const SECTIONS: Array<{ kind: SchemaItemKind; key: "tables" | "views" | "indexes
   ];
 
 export function TableSidebar({ items, onRunSelect, width, onToggle, collapsed }: Props) {
-  const t = useTranslations("dbviewer");
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     table: true,
     view: true,
@@ -40,7 +39,7 @@ export function TableSidebar({ items, onRunSelect, width, onToggle, collapsed }:
       >
         <div className="flex items-center">
           <span className="flex items-center gap-1 px-1 py-1 text-xs font-semibold text-fg-muted">
-            {t("sidebar.tables")}
+            {t("dbviewer.sidebar.tables")}
             <span className="text-fg-muted">({tableCount})</span>
           </span>
           {onToggle && (
@@ -48,7 +47,7 @@ export function TableSidebar({ items, onRunSelect, width, onToggle, collapsed }:
               type="button"
               onClick={onToggle}
               className="ml-auto p-1 rounded text-fg-muted hover:text-fg-primary hover:bg-bg-input transition-colors"
-              title={t("sidebar.expand")}
+              title={t("dbviewer.sidebar.expand")}
             >
               <ChevronDown size={14} />
             </button>
@@ -78,7 +77,7 @@ export function TableSidebar({ items, onRunSelect, width, onToggle, collapsed }:
                   aria-expanded={open}
                 >
                   {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                  <span>{t(`sidebar.${key}`)}</span>
+                  <span>{t(`dbviewer.sidebar.${key}`)}</span>
                   <span className="ml-1 text-fg-muted">({sub.length})</span>
                 </button>
                 {kind === "table" && onToggle && (
@@ -86,7 +85,7 @@ export function TableSidebar({ items, onRunSelect, width, onToggle, collapsed }:
                     type="button"
                     onClick={onToggle}
                     className="p-1 mr-1 rounded text-fg-muted hover:text-fg-primary hover:bg-bg-input transition-colors"
-                    title={t("sidebar.collapse")}
+                    title={t("dbviewer.sidebar.collapse")}
                   >
                     <ChevronUp size={14} className="md:hidden" />
                     <PanelLeftClose size={14} className="hidden md:block" />
