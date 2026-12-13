@@ -12,11 +12,28 @@ function extractInlineBootstrapScript(html) {
     .filter(([, attrs, body]) => {
       const hasSrc = /\bsrc\s*=/i.test(attrs);
       const isModule = /\btype\s*=\s*["']module["']/i.test(attrs);
-      return !hasSrc && !isModule && body.trim().length > 0;
+      const isJsonLd = /\btype\s*=\s*["']application\/ld\+json["']/i.test(attrs);
+      return !hasSrc && !isModule && !isJsonLd && body.trim().length > 0;
     })
     .map(([, , body]) => body);
 
   return inlineScripts[0] ?? null;
+}
+
+function extractJsonLdScripts(html) {
+  const matches = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  return matches
+    .filter(([, attrs]) => /\btype\s*=\s*["']application\/ld\+json["']/i.test(attrs))
+    .map(([, , body]) => body.trim());
+}
+
+function decodeHtmlEntities(text) {
+  return text
+    .replace(/&#x27;|&#39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&amp;/gi, "&");
 }
 
 function hasTagWithAttributes(html, tagName, expectedAttrs) {
@@ -211,6 +228,14 @@ test("the production build prerenders legal and 404 static pages with matching t
     "privacy page must mention contact@omnikit.run",
   );
   assert.ok(privacyHtml.includes("OmniKit"), "privacy page must mention OmniKit");
+  assert.ok(
+    privacyHtml.includes("Cloudflare Workers"),
+    "privacy page must reference Cloudflare Workers",
+  );
+  assert.ok(
+    !privacyHtml.includes("Cloudflare Pages"),
+    "privacy page must not reference Cloudflare Pages",
+  );
   assert.equal(
     extractInlineBootstrapScript(privacyHtml),
     expectedBootstrap,
@@ -266,6 +291,76 @@ test("the production build prerenders legal and 404 static pages with matching t
     expectedBootstrap,
     "404 page must include the same theme bootstrap script as index.html",
   );
+});
+
+test("dist/index.html embeds WebApplication and FAQPage JSON-LD matching prerendered body, while other pages omit FAQPage", async () => {
+  const homepageHtml = await readFile(new URL("index.html", dist), "utf8");
+  const jsonLdBlocks = extractJsonLdScripts(homepageHtml);
+  assert.ok(
+    jsonLdBlocks.length > 0,
+    "dist/index.html must contain a <script type=\"application/ld+json\"> block",
+  );
+
+  const parsedBlocks = jsonLdBlocks.map((raw) => JSON.parse(raw));
+  const homeGraph = parsedBlocks.find(
+    (block) => block?.["@context"] === "https://schema.org" && Array.isArray(block?.["@graph"]),
+  );
+  assert.ok(
+    homeGraph,
+    'JSON-LD block must declare "@context": "https://schema.org" and an "@graph" array',
+  );
+
+  const webApp = homeGraph["@graph"].find((node) => node?.["@type"] === "WebApplication");
+  const faqPage = homeGraph["@graph"].find((node) => node?.["@type"] === "FAQPage");
+  assert.ok(webApp, "JSON-LD @graph must include a WebApplication node");
+  assert.ok(faqPage, "JSON-LD @graph must include a FAQPage node");
+  assert.ok(
+    Array.isArray(faqPage.mainEntity) && faqPage.mainEntity.length > 0,
+    "FAQPage.mainEntity must contain Question items",
+  );
+
+  const bodyMatch = homepageHtml.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+  assert.ok(bodyMatch, "dist/index.html must contain a <body> element");
+  const bodyWithoutScripts = bodyMatch[1]
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  const decodedBody = decodeHtmlEntities(bodyWithoutScripts);
+
+  for (const item of faqPage.mainEntity) {
+    assert.ok(
+      typeof item?.name === "string" && item.name.trim().length > 0,
+      "each FAQPage question must have a non-empty name",
+    );
+    assert.ok(
+      typeof item?.acceptedAnswer?.text === "string" && item.acceptedAnswer.text.trim().length > 0,
+      "each FAQPage question must have a non-empty acceptedAnswer.text",
+    );
+    assert.ok(
+      decodedBody.includes(item.name),
+      `prerendered HTML body must contain FAQ question: ${item.name}`,
+    );
+    assert.ok(
+      decodedBody.includes(item.acceptedAnswer.text),
+      `prerendered HTML body must contain FAQ answer: ${item.acceptedAnswer.text}`,
+    );
+  }
+
+  for (const page of ["privacy.html", "terms.html", "404.html"]) {
+    const html = await readFile(new URL(page, dist), "utf8");
+    const blocks = extractJsonLdScripts(html);
+    for (const raw of blocks) {
+      const parsed = JSON.parse(raw);
+      const nodes = Array.isArray(parsed?.["@graph"]) ? parsed["@graph"] : [parsed];
+      assert.ok(
+        !nodes.some((node) => node?.["@type"] === "FAQPage"),
+        `dist/${page} must not include FAQPage JSON-LD`,
+      );
+    }
+    assert.ok(
+      !html.includes('"FAQPage"'),
+      `dist/${page} must not include FAQPage JSON-LD`,
+    );
+  }
 });
 
 const siteOrigin = "https://sqlite.omnikit.run";

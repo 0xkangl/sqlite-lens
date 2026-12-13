@@ -12,6 +12,7 @@ import { ResultTable } from "./components/ResultTable";
 import { StatusOverlay } from "./components/StatusOverlay";
 import { LongTextModal } from "./components/LongTextModal";
 import { Accordion } from "../../components/ui/accordion";
+import { FAQ_INDICES } from "../../libs/structured-data";
 
 const DEFAULT_SIDEBAR_WIDTH = 256;
 const COLLAPSE_THRESHOLD = 80;
@@ -27,7 +28,7 @@ function DescriptionSection() {
     text: t(`dbviewer.descriptions.step${n}Text`),
   }));
 
-  const faqItems = ([1, 2, 3, 4, 5] as const).map((n) => ({
+  const faqItems = FAQ_INDICES.map((n) => ({
     title: t(`dbviewer.descriptions.faq${n}Q`),
     content: <p>{t(`dbviewer.descriptions.faq${n}A`)}</p>,
   }));
@@ -46,9 +47,8 @@ function DescriptionSection() {
           <h2 className="text-[1rem] font-semibold tracking-[-0.015em] text-fg-primary">
             {t("dbviewer.descriptions.whatIsTitle")}
           </h2>
-          <div className="mt-2 space-y-2 text-[0.9375rem] leading-relaxed text-fg-secondary">
+          <div className="mt-2 text-[0.9375rem] leading-relaxed text-fg-secondary">
             <p>{t("dbviewer.descriptions.whatIsP1")}</p>
-            <p>{t("dbviewer.descriptions.whatIsP2")}</p>
           </div>
         </div>
 

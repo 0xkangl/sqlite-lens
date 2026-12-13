@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server";
 import { App, pageMetaForRoute } from "../src/app/app";
 import type { RouteKind } from "../src/libs/router";
 import { SITE_URL } from "../src/libs/site";
+import { buildHomeJsonLd, serializeJsonLd } from "../src/libs/structured-data";
 
 interface StaticPageEntry {
   path: string;
@@ -78,6 +79,14 @@ export async function generate(outDir: string) {
           /<meta property="og:url" content="[^"]*"\s*\/?>/,
           `<meta property="og:url" content="${pageUrl}" />`,
         );
+    }
+
+    if (page.route === "home") {
+      const jsonLd = serializeJsonLd(buildHomeJsonLd());
+      html = html.replace(
+        "</head>",
+        () => `    <script type="application/ld+json">${jsonLd}</script>\n  </head>`,
+      );
     }
 
     html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
