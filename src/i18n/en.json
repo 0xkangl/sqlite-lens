@@ -1,4 +1,33 @@
 {
+  "products": {
+    "current": "Current",
+    "menu": "Products",
+    "accessible": "OmniKit products",
+    "heading": "OmniKit Products",
+    "attribution": "An OmniKit product",
+    "tools": {
+      "name": "Developer Tools",
+      "label": "Browser local",
+      "description": "Format, convert and inspect data in your browser."
+    },
+    "sqlite": {
+      "name": "SQLite Lens",
+      "label": "Local web app",
+      "description": "Inspect SQLite databases and run read-only SQL locally."
+    },
+    "preflight": {
+      "name": "Preflight",
+      "label": "Online check",
+      "description": "Check your IP, DNS and network environment."
+    },
+    "tabs": {
+      "name": "Tab Station",
+      "label": "Chrome extension",
+      "description": "Find, group and save tabs across Chrome windows."
+    },
+    "csv": "Convert CSV to JSON",
+    "json": "Format JSON"
+  },
   "site": {
     "title": "SQLite Lens",
     "metaDescription": "Open .db, .sqlite, and .sqlite3 files in your browser. Inspect schemas, run read-only SQL with autocomplete, and export CSV or JSON locally.",

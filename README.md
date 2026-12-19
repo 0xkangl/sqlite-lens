@@ -6,6 +6,8 @@
 
 应用使用 React、TypeScript、Vite 和 sql.js，界面仅支持英语，提供明暗主题与预渲染的 `/privacy`、`/terms`、`/404.html` 静态页面。
 
+通过 [Products 菜单](docs/specs/product-navigation.md)和页脚访问其他产品。触发下载后，可在新标签页打开对应的 CSV 转换器或 JSON 格式化工具，需自行选择数据。
+
 ## 本地运行
 
 使用 Node.js 26 和 pnpm 12.21.0。

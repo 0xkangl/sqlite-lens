@@ -25,6 +25,20 @@ function downloadBlob(content: string, filename: string, mime: string) {
 export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsProps) {
   const [confirming, setConfirming] = useState(false);
 
+  const [exported, setExported] = useState<"csv" | "json" | null>(null);
+  const nextStep = exported && (
+    <span role="status">
+      <a
+        href={`https://omnikit.run/${exported}`}
+        rel="noreferrer"
+        target="_blank"
+        className="text-signal-accent hover:underline"
+      >
+        {t(`products.${exported}`)} ↗
+      </a>
+    </span>
+  );
+
   function doExport(format: "csv" | "json") {
     const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
     if (format === "csv") {
@@ -32,12 +46,14 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
     } else {
       downloadBlob(toJson(columns, rows), `data-result-${ts}.json`, "application/json");
     }
+    setExported(format);
     setConfirming(false);
   }
 
   if (!done && !confirming) {
     return (
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {nextStep}
         <Button size="sm" variant="secondary" onClick={() => setConfirming(true)}>
           <Download size={13} aria-hidden="true" />
           {t("dbviewer.result.exportCsv")}
@@ -68,7 +84,8 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
+      {nextStep}
       <Button size="sm" variant="secondary" onClick={() => doExport("csv")}>
         <Download size={13} aria-hidden="true" />
         {t("dbviewer.result.exportCsv")}

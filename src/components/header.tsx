@@ -1,3 +1,4 @@
+import { ProductMenu } from "./products";
 import { Moon, Sun } from "lucide-react";
 import { t } from "../i18n";
 import { resolveRoute } from "../libs/router";
@@ -30,6 +31,7 @@ export function Header({ pathname }: { pathname: string }) {
             <BrandMark size={18} className="shrink-0" />
             <span>{t("site.title")}</span>
           </AppLink>
+          <ProductMenu />
 
           <div className="hidden min-w-0 items-stretch overflow-x-auto scrollbar-none sm:flex">
             {navLinks.map((item) => (

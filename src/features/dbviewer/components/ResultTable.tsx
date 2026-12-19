@@ -282,6 +282,7 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
 
         <div className="ml-auto">
           <ExportButtons
+            key={activeTab}
             columns={columns}
             rows={rows}
             done={done}

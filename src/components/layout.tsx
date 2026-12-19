@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { t } from "../i18n";
+import { resolveRoute } from "../libs/router";
 import { Footer } from "./footer";
 import { Header } from "./header";
 
@@ -22,7 +23,7 @@ export function Layout({
       <main id="main-content" className="flex-1 pb-8">
         {children}
       </main>
-      <Footer />
+      <Footer showTopBorder={resolveRoute(pathname) !== "home"} />
     </div>
   );
 }
