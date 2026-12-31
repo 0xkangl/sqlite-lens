@@ -192,7 +192,7 @@ export function ResultTable({ execResult, onLoadMore, onExpandLong }: ResultTabl
             <tr>
               {columns.map((col, ci) => (
                 <th
-                  key={col.name}
+                  key={ci}
                   role="columnheader"
                   aria-sort={
                     sort?.colIndex === ci

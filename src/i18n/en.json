@@ -126,6 +126,7 @@
       "loadCeilingHit": "Stopped at 100,000-row limit.",
       "exportCsv": "Export CSV",
       "exportJson": "Export JSON",
+      "duplicateColumns": "Use AS to rename duplicate columns ({names}) before exporting JSON.",
       "empty": "Query returned no rows.",
       "tabName": "Result {n}",
       "exportConfirm": "More rows are available. Export the {loaded} loaded rows, or load all first?",

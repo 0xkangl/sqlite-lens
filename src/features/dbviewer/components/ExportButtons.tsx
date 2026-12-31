@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Download } from "lucide-react";
 import { t } from "../../../i18n";
 import { Button } from "../../../components/ui/button";
 import type { CellValue, ColumnMeta } from "../../../libs/dbviewer/types";
-import { toCsv, toJson } from "../../../libs/dbviewer/export";
+import { findDuplicateColumnNames, toCsv, toJson } from "../../../libs/dbviewer/export";
 
 interface ExportButtonsProps {
   columns: ColumnMeta[];
@@ -23,8 +23,8 @@ function downloadBlob(content: string, filename: string, mime: string) {
 }
 
 export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsProps) {
+  const warningId = useId();
   const [confirming, setConfirming] = useState(false);
-
   const [exported, setExported] = useState<"csv" | "json" | null>(null);
   const nextStep = exported && (
     <span role="status">
@@ -83,17 +83,37 @@ export function ExportButtons({ columns, rows, done, onLoadAll }: ExportButtonsP
     );
   }
 
+  const duplicates = findDuplicateColumnNames(columns);
+  const jsonDisabled = duplicates.length > 0;
+
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center justify-end gap-1.5">
       {nextStep}
       <Button size="sm" variant="secondary" onClick={() => doExport("csv")}>
         <Download size={13} aria-hidden="true" />
         {t("dbviewer.result.exportCsv")}
       </Button>
-      <Button size="sm" variant="secondary" onClick={() => doExport("json")}>
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={jsonDisabled}
+        aria-describedby={jsonDisabled ? warningId : undefined}
+        onClick={() => doExport("json")}
+      >
         <Download size={13} aria-hidden="true" />
         {t("dbviewer.result.exportJson")}
       </Button>
+      {jsonDisabled && (
+        <span
+          id={warningId}
+          role="status"
+          className="basis-full text-right whitespace-pre-wrap wrap-anywhere text-warning"
+        >
+          {t("dbviewer.result.duplicateColumns", {
+            names: duplicates.map((name) => JSON.stringify(name)).join(", "),
+          })}
+        </span>
+      )}
     </div>
   );
 }

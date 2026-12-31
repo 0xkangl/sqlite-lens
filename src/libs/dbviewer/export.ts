@@ -43,9 +43,25 @@ function jsonReplacerCell(v: CellValue): unknown {
   return v;
 }
 
+export function findDuplicateColumnNames(columns: readonly ColumnMeta[]): string[] {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const { name } of columns) {
+    if (seen.has(name)) duplicates.add(name);
+    else seen.add(name);
+  }
+  return [...duplicates];
+}
+
 export function toJson(columns: ColumnMeta[], rows: CellValue[][]): string {
+  const duplicates = findDuplicateColumnNames(columns);
+  if (duplicates.length > 0) {
+    throw new Error(`Duplicate column names ${JSON.stringify(duplicates)} prevent JSON export.`);
+  }
+
   const out = rows.map((row) => {
-    const obj: Record<string, unknown> = {};
+    // 让 __proto__ 等列名也能作为普通字段写入。
+    const obj: Record<string, unknown> = Object.create(null);
     columns.forEach((c, i) => {
       obj[c.name] = jsonReplacerCell(row[i] ?? null);
     });

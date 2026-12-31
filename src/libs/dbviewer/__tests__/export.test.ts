@@ -16,6 +16,12 @@ describe("toCsv", () => {
     expect(noBom).toBe("a,b\r\n1,2\r\n3,4\r\n");
   });
 
+  it("keeps duplicate headers and all their values in column order", () => {
+    const csv = toCsv(cols("id", "id", "id_2"), [[11, 22, 33]]);
+
+    expect(csv.slice(1)).toBe("id,id,id_2\r\n11,22,33\r\n");
+  });
+
   it("quotes fields containing commas, quotes, CR, LF", () => {
     const csv = toCsv(cols("a"), [["a,b"], ['he said "hi"'], ["line1\nline2"], ["cr\rfix"]]);
     const lines = csv.slice(1).split("\r\n");
@@ -54,6 +60,45 @@ describe("toCsv", () => {
 });
 
 describe("toJson", () => {
+  it("rejects duplicate names instead of overwriting or renaming a column", () => {
+    const columns = cols("id", "id", "id_2");
+
+    expect(() => toJson(columns, [[11, 22, 33]])).toThrow(/duplicate.*\bid\b/i);
+  });
+
+  it("reports non-adjacent duplicates before reading any cells", () => {
+    const row = [11, 22, 33];
+    Object.defineProperty(row, 0, {
+      get() {
+        throw new Error("Read a cell before checking column names");
+      },
+    });
+
+    expect(() => toJson(cols("code", "id", "code"), [row])).toThrow(/duplicate.*\bcode\b/i);
+  });
+
+  it("rejects duplicate empty names even when there are no rows", () => {
+    expect(() => toJson(cols("", ""), [])).toThrow(/duplicate/i);
+  });
+
+  it("keeps unique names exactly as given, including case and whitespace", () => {
+    const out = toJson(cols("id", "ID", " id", "id ", ""), [[1, 2, 3, 4, 5]]);
+
+    expect(JSON.parse(out)).toEqual([{ id: 1, ID: 2, " id": 3, "id ": 4, "": 5 }]);
+  });
+
+  it("preserves special object keys as own fields, including BLOB values", () => {
+    const out = toJson(cols("__proto__", "constructor"), [
+      [11, 22],
+      [new Uint8Array([1, 2, 3]), null],
+    ]);
+
+    expect(JSON.parse(out)).toEqual([
+      { ["__proto__"]: 11, constructor: 22 },
+      { ["__proto__"]: { $blob: "AQID" }, constructor: null },
+    ]);
+  });
+
   it("emits an array of objects keyed by column name", () => {
     const out = toJson(cols("a", "b"), [
       [1, "x"],
